@@ -100,13 +100,15 @@
 
 #bindings .binding-row { display: contents; }
 
-#camera-adjust { margin-top: 20px; }
-#camera-adjust summary { cursor: pointer; padding: 10px 0; }
-#camera-options { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 32px; }
-#settings:has(#camera-adjust[open]) { background: transparent; backdrop-filter: none; place-items: start; padding: 16px; }
-#settings:has(#camera-adjust[open]) .panel { width: 330px; max-height: calc(100vh - 32px); padding: 20px; }
-#settings:has(#camera-adjust[open]) .settings-grid, #settings:has(#camera-adjust[open]) .subtitle { display: none; }
-#settings:has(#camera-adjust[open]) #camera-options { display: block; }
+#camera-adjust, #style-adjust { margin-top: 14px; }
+:is(#camera-adjust, #style-adjust) summary { cursor: pointer; padding: 8px 0; color: var(--ui-brass); font-size: 13px; letter-spacing: .04em; }
+#style-options label small { color: var(--ui-brass); font: 11px/1 ui-monospace, monospace; margin-left: 6px; opacity: .88; }
+#camera-options, #style-options { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 32px; }
+#settings:has(:is(#camera-adjust, #style-adjust)[open]) { background: transparent; backdrop-filter: none; place-items: start; padding: 16px; }
+#settings:has(:is(#camera-adjust, #style-adjust)[open]) .panel { width: 350px; height: auto; max-height: calc(100vh - 32px); padding: 20px; }
+#settings:has(:is(#camera-adjust, #style-adjust)[open]) :is(.settings-grid, .subtitle) { display: none; }
+#settings:has(#camera-adjust[open]) #style-adjust, #settings:has(#style-adjust[open]) #camera-adjust { display: none; }
+#settings:has(#camera-adjust[open]) #camera-options, #settings:has(#style-adjust[open]) #style-options { display: block; }
 
 /* Enamel instrument plates with a pressed brass lip. */
 .folded-ui #hud {

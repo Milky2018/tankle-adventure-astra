@@ -67,5 +67,6 @@ pub fn View::present(
   self.update_projectiles(game)
   self.update_feeds(game)
   self.update_effects(game, aim, queries)
+  self.ghibli_scenery.update(game.time)
   self.update_ending(game)
 }

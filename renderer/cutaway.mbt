@@ -28,6 +28,8 @@ priv struct PatchedShader {
 struct Cutaway {
   basin : @core.Texture
   roof : @core.Uniform
+  ghibli : @core.Uniform
+  shadow_cool : @core.Uniform
   player : @m3.Vector3
   sight_length : @core.Uniform
   distance : @core.Uniform
@@ -60,7 +62,7 @@ let world_declarations : String =
   #| varying vec3 apertureWorld;
   #| uniform vec3 aperturePlayer;
   #| uniform float hullHeading, waterTime;
-  #| uniform float sightLength, signalExposure;
+  #| uniform float sightLength, signalExposure, ghibliExposure, ghibliShadowCool;
   #| uniform float apertureEnabled, renderDistance;
   #| uniform vec3 apertureDirection;
   #| uniform vec4 bounds0, bounds1, bounds2, bounds3;
@@ -83,6 +85,7 @@ let support_shader : String =
 fn Cutaway::new(
   scene : @core.Object3D,
   roof? : @core.Uniform,
+  ghibli? : @core.Uniform,
   basin? : @core.Texture,
   currents~ : Array[@sim.Current] = [],
   player? : PlayerVisual,
@@ -90,6 +93,8 @@ fn Cutaway::new(
   let cutaway = {
     basin: basin.unwrap_or_else(() => @core.Texture::new()),
     roof: roof.unwrap_or_else(() => @core.Uniform::new(Number(0))),
+    ghibli: ghibli.unwrap_or_else(() => @core.Uniform::new(Number(1))),
+    shadow_cool: @core.Uniform::new(Number(1)),
     water_time: @core.Uniform::new(Number(0)),
     wake_speed: @core.Uniform::new(Number(0)),
     currents: currents.map(fn(c) {
@@ -210,6 +215,8 @@ fn Cutaway::apply(
     uniforms["signalBasin"] = @core.Uniform::new(Texture(self.basin))
     uniforms["signalBearing"] = @core.Uniform::new(Number(SignalSunBearing))
     uniforms["signalExposure"] = self.roof
+    uniforms["ghibliExposure"] = self.ghibli
+    uniforms["ghibliShadowCool"] = self.shadow_cool
     uniforms["aperturePlayer"] = @core.Uniform::new(Vector3(self.player))
     uniforms["apertureDirection"] = @core.Uniform::new(Vector3(self.direction))
     uniforms["renderDistance"] = match
@@ -432,6 +439,8 @@ fn CutawayEffect::patch(
         "\n" +
         signal_panorama +
         "\n" +
+        ghibli_sky_glsl +
+        "\n" +
         freight_declarations +
         extra_varying +
         "\n" +
@@ -457,20 +466,36 @@ fn CutawayEffect::patch(
     )
     .replace(
       old="#include <opaque_fragment>",
-      new=fragment + "\n" + freight_haze,
+      new=(if !self.hull_fill &&
+          !(finish is Some(EnemyEnamel | Canal | Glass | Vapor | OpticalMirror)) {
+          ghibli_gouache_glsl(finish) + "\n"
+        } else {
+          ""
+        }) +
+        fragment +
+        "\n" +
+        freight_haze,
     )
     .replace(
       old="#include <aomap_fragment>",
-      new=lighting + "\n" + freight_daylight + "\n" + proving_daylight,
+      new=lighting +
+        "\n" +
+        freight_daylight +
+        "\n" +
+        proving_daylight +
+        "\n" +
+        awakening_daylight_glsl,
     )
     .replace(old="#include <map_fragment>", new=map_fragment)
     .replace(
       old="#include <clipping_planes_fragment>",
       new=(
-        #| #include <clipping_planes_fragment>
-        #| vec3 offsetFromPlayer = apertureWorld - aperturePlayer;
-        #| if (dot(offsetFromPlayer, offsetFromPlayer) > renderDistance * renderDistance) discard;
-      ),
+          #| #include <clipping_planes_fragment>
+          #| vec3 offsetFromPlayer = apertureWorld - aperturePlayer;
+          #| if (dot(offsetFromPlayer, offsetFromPlayer) > renderDistance * renderDistance) discard;
+        ) +
+        "\n" +
+        ghibli_roof_cut_glsl,
     )
   { vertex, fragment: fragment_source, patched_vertex, patched_fragment, }
 }

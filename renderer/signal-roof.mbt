@@ -17,6 +17,8 @@ const SignalSunBearing : Double = -0.98
 fn signal_sky(
   sky : @core.Object3D?,
   exposure : @core.Uniform,
+  ghibli : @core.Uniform,
+  sky_time : @core.Uniform,
   panorama : @core.Texture,
 ) -> Unit {
   guard sky is Some(node) && node.get_material() is Some(Single(material)) else {
@@ -25,6 +27,8 @@ fn signal_sky(
   material.on_before_compile = Some(fn(shader, _) {
     shader.uniforms["signalBasin"] = @core.Uniform::new(Texture(panorama))
     shader.uniforms["signalExposure"] = exposure
+    shader.uniforms["ghibliExposure"] = ghibli
+    shader.uniforms["ghibliTime"] = sky_time
     shader.uniforms["signalBearing"] = @core.Uniform::new(
       Number(SignalSunBearing),
     )
@@ -40,18 +44,21 @@ fn signal_sky(
     shader.fragment_shader = shader.fragment_shader
       .replace(
         old="#include <common>",
-        new="#include <common>\nvarying vec3 basinRay; uniform float signalExposure;\n" +
-          signal_panorama,
+        new="#include <common>\nvarying vec3 basinRay; uniform float signalExposure, ghibliExposure, ghibliTime;\n" +
+          signal_panorama +
+          "\n" +
+          ghibli_sky_glsl,
       )
       .replace(
         old="#include <map_fragment>",
         new=(
           #| #include <map_fragment>
-          #| if (signalExposure > 0.0) diffuseColor.rgb=mix(diffuseColor.rgb,basinLight(normalize(basinRay)),signalExposure);
+          #| if (ghibliExposure > 0.0) diffuseColor.rgb=mix(diffuseColor.rgb,ghibliSkyLight(normalize(basinRay),ghibliTime),ghibliExposure);
+          #| if (signalExposure > 0.0) diffuseColor.rgb=mix(diffuseColor.rgb,basinLight(normalize(basinRay)),signalExposure*(1.0-0.82*ghibliExposure));
         ),
       )
   })
-  material.custom_program_cache_key = Some(() => "signal-basin-sky")
+  material.custom_program_cache_key = Some(() => "signal-basin-ghibli-sky")
 }
 
 ///|
@@ -68,9 +75,9 @@ let signal_panorama : String =
 
 ///|
 let signal_air : String =
-  #| if (signalExposure > .001) {
+  #| if (signalExposure * (1.0 - 0.82 * ghibliExposure) > .001) {
   #|   vec3 ray=apertureWorld-cameraPosition;
-  #|   float veil=smoothstep(48.,198.,length(ray))*signalExposure;
+  #|   float veil=smoothstep(48.,198.,length(ray))*signalExposure*(1.0-0.82*ghibliExposure);
   #|   if(veil>.001) gl_FragColor.rgb=mix(gl_FragColor.rgb,basinLight(normalize(ray)),veil);
   #| }
 

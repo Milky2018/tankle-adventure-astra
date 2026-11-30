@@ -9,6 +9,7 @@ priv enum GraphicsQuality {
 #derive(@json.ToJson, @json.FromJson)
 priv struct Settings {
   mut camera : CameraSettings
+  mut style : StyleSettings
   mut bindings : Bindings
   mut volume : Double
   mut music : Bool
@@ -20,6 +21,7 @@ priv struct Settings {
 fn Settings::new() -> Settings {
   {
     camera: CameraSettings::new(),
+    style: StyleSettings::new(),
     bindings: Bindings::defaults(),
     volume: 0.55,
     music: true,
@@ -30,7 +32,13 @@ fn Settings::new() -> Settings {
 
 ///|
 fn Settings::load() -> Settings {
-  @json.from_json(@json.parse(@host.read_preferences())) catch {
+  let parsed = @json.parse(@host.read_preferences()) catch {
+    _ => return Settings::new()
+  }
+  if parsed is Object(map) && !map.contains("style") {
+    map["style"] = @json.ToJson::to_json(StyleSettings::new())
+  }
+  @json.from_json(parsed) catch {
     _ => Settings::new()
   }
 }
@@ -224,6 +232,12 @@ fn Session::mount_settings(self : Session) -> Unit {
   @host.on_click("reset-camera", fn() {
     self.settings.camera = CameraSettings::new()
     self.show_camera()
+    self.settings.save()
+  })
+  self.mount_style()
+  @host.on_click("reset-style", fn() {
+    self.settings.style = StyleSettings::new()
+    self.show_style()
     self.settings.save()
   })
   self.apply_quality()

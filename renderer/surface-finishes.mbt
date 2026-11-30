@@ -40,16 +40,59 @@ let canal_reflection : String =
   #| vec3 ray = reflect(eye,waterNormal);
   #| vec4 shore = roomReflection(ray);
   #| vec2 skyUv = vec2(atan(ray.z,ray.x)*.15915494+.5,asin(clamp(ray.y,-1.0,1.0))*.31830989+.5);
-  #| vec3 sceneLight = mix(texture2D(map,skyUv).rgb,shore.rgb,shore.a);
+  #| vec3 skySample = mix(texture2D(map,skyUv).rgb, ghibliSkyLight(normalize(vec3(ray.x,abs(ray.y)+0.16,ray.z)), waterTime), ghibliExposure);
+  #| vec3 sceneLight = mix(skySample, shore.rgb, shore.a * (1.0 - ghibliExposure));
   #| float fresnel = .074+.86*pow(1.0-max(0.0,dot(-eye,waterNormal)),2.1);
-  #| vec3 water = mix(vec3(.018,.061,.064),vec3(.045,.13,.113),.5+.5*swell*crossWave);
+  #| vec3 darkWater = mix(vec3(.018,.061,.064),vec3(.045,.13,.113),.5+.5*swell*crossWave);
+  #| // Multi-layer Studio Ghibli gouache water: see-through viridian-emerald bed patches + turquoise-cerulean bands
+  #| vec2 ribbonUv = vec2(p.x * 0.32, p.y * 0.11);
+  #| float bedNoise = ghibliFbm(ribbonUv * 1.35 + vec2(3.1, -1.7));
+  #| float weedPatch = smoothstep(0.47, 0.56, ghibliFbm(p * 0.16 - vec2(1.4, 2.8)));
+  #| float aquaBand = smoothstep(0.42, 0.54, bedNoise);
+  #| vec3 deepEmerald = vec3(0.006, 0.20, 0.16);
+  #| vec3 midTurquoise = vec3(0.022, 0.44, 0.48);
+  #| vec3 brightCerulean = vec3(0.065, 0.60, 0.78);
+  #| vec3 ghibliWater = mix(midTurquoise, brightCerulean, aquaBand);
+  #| ghibliWater = mix(ghibliWater, deepEmerald, weedPatch * 0.72);
+  #| vec2 canalHull = apertureWorld.xz - aperturePlayer.xz;
+  #| vec2 canalBow = vec2(sin(hullHeading), cos(hullHeading));
+  #| vec2 canalRight = vec2(canalBow.y, -canalBow.x);
+  #| {
+  #|   // Rippled inverted golden-ochre Tankle + red toolbox + teal pontoon + pier reflection on the water
+  #|   vec2 reflHull = vec2(dot(canalHull, canalRight), dot(canalHull, canalBow)) + waterNormal.xz * 7.2;
+  #|   if (ghibliExposure > 0.25 && abs(apertureWorld.y - aperturePlayer.y) < 0.75) {
+  #|     float hullMask = (1.0 - smoothstep(0.92, 1.25, abs(reflHull.x))) *
+  #|                      smoothstep(-4.3, -3.4, reflHull.y) * (1.0 - smoothstep(-0.75, -0.20, reflHull.y));
+  #|     float pontoonMask = (1.0 - smoothstep(0.22, 0.40, abs(abs(reflHull.x) - 1.34))) *
+  #|                         smoothstep(-3.9, -3.1, reflHull.y) * (1.0 - smoothstep(-0.85, -0.25, reflHull.y));
+  #|     float boxMask = 1.0 - smoothstep(0.24, 0.44, length(reflHull - vec2(0.46, -1.65)));
+  #|     vec3 tankRefl = mix(vec3(0.52, 0.30, 0.04), vec3(0.58, 0.06, 0.035), clamp(boxMask, 0.0, 1.0));
+  #|     ghibliWater = mix(ghibliWater, vec3(0.04, 0.24, 0.26), pontoonMask * 0.76);
+  #|     ghibliWater = mix(ghibliWater, tankRefl, hullMask * 0.80);
+  #|     // Subtle rippled reflection of the timber pier & sage water tank on the right foreground water
+  #|     vec2 pierDelta = apertureWorld.xz + waterNormal.xz * 6.5 - vec2(-126.5, 65.5);
+  #|     float cylRefl = (1.0 - smoothstep(2.4, 3.6, abs(pierDelta.x + 1.5))) *
+  #|                     smoothstep(-6.8, -5.2, pierDelta.y) * (1.0 - smoothstep(-0.5, 0.8, pierDelta.y));
+  #|     ghibliWater = mix(ghibliWater, vec3(0.11, 0.28, 0.24), cylRefl * 0.42);
+  #|   }
+  #| }
+  #| vec3 water = mix(darkWater, ghibliWater, ghibliExposure);
   #| float driftFoam = smoothstep(.69,.91,swell*.48 + crossWave*.34 + capillary*.18) * min(.30,length(flow)*.072);
-  #| vec2 hull = apertureWorld.xz-aperturePlayer.xz, bow = vec2(sin(hullHeading),cos(hullHeading));
-  #| float behind = -dot(hull,bow)*sign(wakeSpeed), beam = abs(dot(hull,vec2(bow.y,-bow.x)));
+  #| float behind = -dot(canalHull,canalBow)*sign(wakeSpeed), beam = abs(dot(canalHull,canalRight));
   #| float wake = smoothstep(.0,1.3,behind)*(1.0-smoothstep(2.5,8.0,behind));
   #| wake *= (1.0-smoothstep(.10,.62,abs(beam-1.6-behind*.24))) * smoothstep(.5,7.0,abs(wakeSpeed));
   #| wake *= (1.0-smoothstep(.25,.8,abs(apertureWorld.y-aperturePlayer.y)))*(.55+.28*capillary);
-  #| outgoingLight = mix(mix(water,sceneLight*1.18,fresnel),vec3(.50,.65,.58),clamp(driftFoam+wake,0.0,.58));
+  #| // Crisp gouache white brush-stroke ripples around Tankle & slender horizontal water glints (no polka dots!)
+  #| float hullDist = length(canalHull * vec2(0.86, 0.80)) + 0.16 * swell;
+  #| float ring1 = (1.0 - smoothstep(0.0, 0.055, abs(hullDist - 2.05))) * smoothstep(-0.22, 0.28, sin(atan(canalHull.y, canalHull.x) * 2.0 + 0.8));
+  #| float ring2 = (1.0 - smoothstep(0.0, 0.045, abs(hullDist - 3.10))) * smoothstep(-0.02, 0.42, cos(atan(canalHull.y, canalHull.x) * 3.0 - 0.5));
+  #| float ribbonWave = sin(p.x * 1.85 + ghibliNoise(vec2(p.x * 0.35, p.y * 0.18)) * 3.4 + waterTime * 0.8);
+  #| float ribbonBreak = ghibliNoise(vec2(p.x * 0.28 - 1.7, p.y * 0.12 + 2.3));
+  #| float waveGlint = smoothstep(0.955, 0.985, ribbonWave) * smoothstep(0.56, 0.68, ribbonBreak) *
+  #|                   (1.0 - smoothstep(12.0, 46.0, distance(apertureWorld, cameraPosition))) * 0.65;
+  #| float ghibliFoam = clamp((ring1 + ring2 * 0.85) * (1.0 - smoothstep(0.25, 0.9, abs(apertureWorld.y - aperturePlayer.y))) + waveGlint, 0.0, 0.92) * ghibliExposure;
+  #| vec3 foamCol = mix(vec3(.50,.65,.58), vec3(0.96, 1.0, 0.98), ghibliExposure);
+  #| outgoingLight = mix(mix(water,sceneLight*mix(1.18,0.68,ghibliExposure),mix(fresnel,0.06+0.32*fresnel,ghibliExposure)),foamCol,clamp(driftFoam+wake+ghibliFoam,0.0,.92));
 
 ///|
 let steam_fragment : String =

@@ -14,10 +14,16 @@ pub(all) struct View {
   priv enemies : Array[EnemyVisual]
   priv projectiles : Projectiles
   priv lighting : CityLights
+  priv ghibli_scenery : GhibliScenery
+  priv ghibli_post : GhibliPost
   priv room_visibility : RoomVisibility
   priv mut release_delay : Double
   priv mut previous_orbit : (@sim.Vec3, @sim.Vec3)?
   priv mut boom_length : Double
+  priv mut ghibli_shading : Double
+  priv mut ink_outline : Double
+  priv mut vibrancy : Double
+  priv mut paper_grain : Double
   priv camera_space : CameraSpace
   priv progress : @sim.Progress
   priv cutaway : Cutaway
@@ -78,11 +84,23 @@ pub fn View::new(scene : @core.Object3D, game : @sim.Game) -> View {
   let enemies = enemy_visuals(nodes, game)
   let player_visual = PlayerVisual::new(nodes)
   let lighting = CityLights::new(nodes)
+  let cutaway = Cutaway::new(
+    scene,
+    roof=lighting.exposure,
+    ghibli=lighting.ghibli,
+    basin=lighting.basin,
+    currents=game.currents,
+    player=player_visual,
+  )
+  let ghibli_scenery = GhibliScenery::new(scene)
+  let ghibli_post = GhibliPost::new()
   let view = {
     scene,
     nodes,
     renderer,
     lighting,
+    ghibli_scenery,
+    ghibli_post,
     mirrors: [],
     machinery: Machinery::new(nodes, game),
     feeds: feeds(scene),
@@ -107,17 +125,15 @@ pub fn View::new(scene : @core.Object3D, game : @sim.Game) -> View {
     sensitivity: 3,
     ground_clearance: 0,
     boom_length: 15,
+    ghibli_shading: 1.0,
+    ink_outline: 1.0,
+    vibrancy: 1.05,
+    paper_grain: 1.0,
     previous_orbit: None,
     release_delay: 0,
     progress: game.progress,
     camera_space: CameraSpace::new(scene, game.world),
-    cutaway: Cutaway::new(
-      scene,
-      roof=lighting.exposure,
-      basin=lighting.basin,
-      currents=game.currents,
-      player=player_visual,
-    ),
+    cutaway,
     room_visibility: RoomVisibility::new(
       scene,
       enabled=@host.query("portals") != "off",
@@ -134,7 +150,7 @@ pub fn View::new(scene : @core.Object3D, game : @sim.Game) -> View {
   let before = scene.as_scene().on_before_render
   scene.as_scene().on_before_render = fn(renderer, root, camera, target) {
     before(renderer, root, camera, target)
-    if target is None && !view.film && camera.id == view.third.id {
+    if !view.film && camera.id == view.third.id {
       view.room_visibility.apply(camera, view.cutaway)
     }
   }
@@ -153,6 +169,7 @@ pub fn View::resize(self : View) -> Unit {
   let w = @host.width()
   let h = @host.height()
   self.renderer.set_size(w.to_double(), h.to_double())
+  self.ghibli_post.resize()
   self.third.as_perspective_camera().aspect = w.to_double() / h.to_double()
   self.third.update_projection_matrix()
   self.ending.as_perspective_camera().aspect = w.to_double() / h.to_double()
@@ -187,6 +204,7 @@ pub fn View::position_player(
 ) -> Unit {
   if self.cutaway.water_time.value is Number(elapsed) {
     self.cutaway.water_time.value = Number(elapsed + dt)
+    self.lighting.sky_time.value = Number(elapsed + dt)
   }
   self.ground_pose(player, world, dt)
   self.body.rotation.set(0, player.heading, 0) |> ignore
@@ -295,7 +313,32 @@ pub fn View::draw(
     )
   self.cutaway.enabled.value = Number(if blocked { 1 } else { 0 })
   self.schedule_mirrors(camera, player.weapon == @sim.Laser && !self.film)
-  self.renderer.render(self.scene, camera)
+  let use_post = !self.film &&
+    (
+      self.ghibli_shading > 0.005 ||
+      self.ink_outline > 0.005 ||
+      (self.vibrancy - 1.0).abs() > 0.01 ||
+      self.paper_grain > 0.005
+    )
+  if use_post {
+    let t = match self.cutaway.water_time.value {
+      Number(elapsed) => elapsed
+      _ => 0.0
+    }
+    self.ghibli_post.render(
+      self.renderer,
+      self.scene,
+      camera,
+      self.ghibli_shading,
+      self.ink_outline,
+      self.vibrancy,
+      self.paper_grain,
+      t,
+    )
+  } else {
+    self.renderer.set_render_target(None)
+    self.renderer.render(self.scene, camera)
+  }
   self.room_visibility.restore()
   self.draw_mortar_scope(player)
 }
@@ -319,4 +362,22 @@ pub fn View::set_render_distance(self : View, range : Double) -> Unit {
   self.ending.as_perspective_camera().far = exterior_range + 70
   self.third.update_projection_matrix()
   self.ending.update_projection_matrix()
+}
+
+///|
+pub fn View::set_style(
+  self : View,
+  shading : Double,
+  ink : Double,
+  shadow_cool : Double,
+  vibrancy : Double,
+  paper_grain : Double,
+) -> Unit {
+  self.ghibli_shading = shading
+  self.ink_outline = ink
+  self.vibrancy = vibrancy
+  self.paper_grain = paper_grain
+  self.lighting.style_shading = shading
+  self.cutaway.shadow_cool.value = Number(shadow_cool)
+  self.ghibli_scenery.root.visible = shading > 0.05
 }

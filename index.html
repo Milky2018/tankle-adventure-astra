@@ -64,7 +64,14 @@
           <div class="binding-row"><span>Pause</span><button id="binding-pause"></button></div>
           <div class="binding-row"><span>Skip</span><button id="binding-skip"></button></div>
         </div><p class="binding-note">Select a binding, then press a key or mouse button to replace it.</p></div></div>
-        <details id="camera-adjust"><summary>Adjust camera</summary><div id="camera-options" class="options">
+        <details id="style-adjust" name="live-adjust"><summary>Adjust style</summary><div id="style-options" class="options">
+          <label><span>Gouache shading <small id="style-shading-value">1.00</small></span><input id="style-shading" type="range" min="0" max="1" step="0.05"></label>
+          <label><span>Ink outline <small id="style-ink-value">1.00</small></span><input id="style-ink" type="range" min="0" max="2" step="0.05"></label>
+          <label><span>Shadow coolness <small id="style-shadow-cool-value">1.00</small></span><input id="style-shadow-cool" type="range" min="0" max="1.5" step="0.05"></label>
+          <label><span>Color vibrancy <small id="style-vibrancy-value">1.05</small></span><input id="style-vibrancy" type="range" min="0.5" max="1.6" step="0.05"></label>
+          <label><span>Paper grain <small id="style-paper-grain-value">1.00</small></span><input id="style-paper-grain" type="range" min="0" max="2" step="0.05"></label>
+        </div><button id="reset-style">Reset style</button></details>
+        <details id="camera-adjust" name="live-adjust"><summary>Adjust camera</summary><div id="camera-options" class="options">
           <label>Pitch<input id="camera-pitch" type="range" min="-30" max="54" step="0.1"></label>
           <label>Follow distance<input id="camera-distance" type="range" min="6" max="20" step="0.5"></label>
           <label>Camera height<input id="camera-height" type="range" min="0" max="5" step="0.1"></label>

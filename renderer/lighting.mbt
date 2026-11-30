@@ -19,10 +19,16 @@ priv struct CityLights {
   previous : @m3.Vector3
   basin : @core.Texture
   exposure : @core.Uniform
+  ghibli : @core.Uniform
+  sky_time : @core.Uniform
   cloud_tint : @m3.Color
   sunset_tint : @m3.Color
+  ghibli_sky_tint : @m3.Color
+  ghibli_sun_tint : @m3.Color
   mut roof : Double
   mut depth : Double
+  mut ghibli_level : Double
+  mut style_shading : Double
 }
 
 ///|
@@ -64,17 +70,25 @@ fn CityLights::new(nodes : Map[String, @core.Object3D]) -> CityLights {
     }
   }
   let exposure = @core.Uniform::new(Number(0))
+  let ghibli = @core.Uniform::new(Number(0))
+  let sky_time = @core.Uniform::new(Number(0))
   let sky = nodes.get("city/sky")
   let basin = @loaders.TextureLoader::new().load("art/signal-basin.jpg")
   basin.color_space = @m3.SRGBColorSpace
   basin.wrap_s = @core.RepeatWrapping
-  signal_sky(sky, exposure, basin)
+  signal_sky(sky, exposure, ghibli, sky_time, basin)
   {
     basin,
     exposure,
+    ghibli,
+    sky_time,
     cloud_tint: @m3.Color::from_hex(0xffd8b6),
     sunset_tint: @m3.Color::from_hex(0xffba77),
+    ghibli_sky_tint: @m3.Color::from_hex(0x88d4ff),
+    ghibli_sun_tint: @m3.Color::from_hex(0xfff1ca),
     roof: -1,
+    ghibli_level: -1,
+    style_shading: 1.0,
     key: nodes.get("lighting/key"),
     target: nodes.get("lighting/target"),
     ambient: nodes.get("lighting/fill"),
@@ -94,26 +108,39 @@ fn CityLights::update(
   p : @sim.Vec3,
   scene : @core.Object3D,
 ) -> Unit {
-  let depth = @sim.clamp((-12 - p.y) / 22, 0, 1)
+  let ghibli = @sim.clamp(self.style_shading, 0, 1)
+  let depth = @sim.clamp((-12 - p.y) / 22, 0, 1) * (1 - 0.82 * ghibli)
   let roof = signal_exposure(p)
-  if self.depth != depth || self.roof != roof {
+  let style_changed = self.ghibli_level != ghibli
+  if self.depth != depth || self.roof != roof || style_changed {
     self.roof = roof
     self.exposure.value = Number(roof)
+    self.ghibli_level = ghibli
+    self.ghibli.value = Number(ghibli)
     self.depth = depth
     if self.ambient is Some(n) {
-      n.as_light().intensity = 0.62 - 0.12 * depth - 0.19 * roof
+      n.as_light().intensity = 0.62 - 0.12 * depth - 0.19 * roof + 0.42 * ghibli
     }
     if self.hemisphere is Some(n) {
-      n.as_light().intensity = 1.48 - 0.64 * depth + 0.52 * roof
-      n.as_light().color.set_hex(0xc4d4df).lerp(self.cloud_tint, roof) |> ignore
-    }
-    if self.key is Some(n) {
-      n.as_light().intensity = 2.48 - 1.32 * depth + 0.55 * roof
-      n.as_light().color.set_hex(0xffd5a4).lerp(self.sunset_tint, roof)
+      n.as_light().intensity = 1.48 - 0.64 * depth + 0.52 * roof + 0.85 * ghibli
+      n.as_light().color
+      .set_hex(0xc4d4df)
+      .lerp(self.ghibli_sky_tint, ghibli)
+      .lerp(self.cloud_tint, roof)
       |> ignore
     }
-    let exterior : Double = 1 -
-      (1 - depth) * (1 - depth) * (1 - depth) * (1 - depth)
+    if self.key is Some(n) {
+      n.as_light().intensity = 2.48 - 1.32 * depth + 0.55 * roof + 0.92 * ghibli
+      n.as_light().color
+      .set_hex(0xffd5a4)
+      .lerp(self.ghibli_sun_tint, ghibli)
+      .lerp(self.sunset_tint, roof)
+      |> ignore
+    }
+    let exterior : Double = (
+        1 - (1 - depth) * (1 - depth) * (1 - depth) * (1 - depth)
+      ) *
+      (1 - ghibli)
     for object in [self.sky, self.horizon] {
       if object is Some(n) &&
         n.get_material() is Some(Single({ color: Some(c), .. })) {
@@ -126,14 +153,17 @@ fn CityLights::update(
       }
     }
     if scene.as_scene().background is Some(Color(background)) {
-      background.set_hex(0xb2bfb7).multiply_scalar(1 - 0.968 * exterior)
+      background
+      .set_hex(0xb2bfb7)
+      .lerp(@m3.Color::from_hex(0x63bff8), ghibli)
+      .multiply_scalar(1 - 0.968 * exterior)
       |> ignore
     }
   }
   let dx = p.x - self.previous.x
   let dy = p.y - self.previous.y
   let dz = p.z - self.previous.z
-  if dx * dx + dy * dy + dz * dz < 0.75 {
+  if dx * dx + dy * dy + dz * dz < 0.75 && !style_changed {
     return
   }
   self.previous.set(p.x, p.y, p.z) |> ignore
@@ -189,6 +219,7 @@ fn CityLights::update(
       n.update_matrix()
       n.as_light().color.set_hex(lamp.tint) |> ignore
       n.as_light().intensity = lamp.intensity *
+        (1 - 0.72 * ghibli) *
         @sim.clamp((32 - lamp.position.distance_to(self.previous)) / 10, 0, 1)
     } else {
       n.as_light().intensity = 0

@@ -33,6 +33,7 @@ fn install_static_batch(
   let draws = []
   let blocks : Map[(Int32, Int32, Int32), @m3.Box3] = Map([])
   let center = @m3.Vector3::new(0, 0, 0)
+  let finish = surface_finish(material)
   for i, instance in batch._instance_info {
     if instance.active && instance.visible {
       let geom = batch._geometry_info[instance.geometry_index]
@@ -47,6 +48,9 @@ fn install_static_batch(
         .apply_matrix4(matrix)
         .apply_matrix4(original)
       box.get_center(center) |> ignore
+      if ghibli_open_roof(box, center, finish) {
+        continue
+      }
       let cell = (
         (center.x / 32).floor().to_int(),
         (center.y / 24).floor().to_int(),
