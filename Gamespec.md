@@ -20,16 +20,16 @@ A lonely, wordless tank Metroidvania in a cooling mechanical city. This document
 
 ### Scope and principles
 
-The connected journey has seven regions, exactly four Repair Hives, eight abilities including the starting Cannon, seventeen enemy types, five mandatory Bosses, ten optional equipment discoveries, optional restoration scenes and one voluntary ending. The Empty Hoist is distributed machinery, not another region. Exact campaign duration and room counts remain open.
+The connected journey has seven regions, four primary Repair Hives (expandable to at most six with local refuges in Proving Grounds and Circulation Works only where preserving authentic industrial depth requires them), eight abilities including the starting Cannon, seventeen enemy types, five mandatory Bosses, ten optional equipment discoveries, optional restoration scenes and one voluntary ending. The Empty Hoist is distributed machinery, not another region. Exact campaign duration and room counts remain open.
 
 - **Discovery:** show an obstruction before its solution; a new ability changes familiar geography. Composition guides without quests, objective arrows or forced gameplay camera moves.
 - **Purposeful places:** freight, cooling, testing, cultivation and communication determine buildings and routes. Each major room offers something to notice, try and change. Machinery affects usable space, cover or sightlines.
 - **Physical abilities:** every acquisition serves exploration and combat. Gates express material, force or geometry; physically valid alternative solutions remain valid.
 - **Tactical combat:** readable complementary threats change movement, priorities and Heat spending. More HP, endless waves and hidden damage quotas do not substitute for decisions.
-- **Useful returns:** an earned connection reveals a familiar place from another side and removes a real detour. Refuges are anchors, not compulsory stops after every reward.
+- **Useful returns:** an earned connection reveals a familiar place from another side and removes a real detour through genuine architectural overlap rather than contrived bypass corridors. Refuges are anchors, not compulsory stops after every reward.
 - **Wordless expression:** shape, motion, sound and symbols explain the world. Machines neither speak nor lead the player. Menus, maps and equipment use concise English; acquisition information explains benefits, not route solutions. English is the only supported interface language.
 
-The Tank drives on supported floors, ramps, moving platforms and water enabled by Flotation; it cannot jump, fly or leap gaps at speed. There is no ammunition economy, currency, experience, corpse retrieval, field-healing supply, equipment-slot restriction, mandatory restoration percentage, additional ability or alternate ending. Hazards do not teleport or bounce the Tank to safety.
+The Tank drives on supported floors, multi-directional ramps, moving platforms and water enabled automatically by Flotation; it cannot jump, fly or leap gaps at speed. Defeated enemies can drop physical Coolant Gears for immediate field cooling and hull repair, with no consumable inventory, ammunition economy, currency, experience, corpse retrieval, equipment-slot restriction, mandatory restoration percentage, additional ability or alternate ending. Hazards do not teleport or bounce the Tank to safety.
 
 ### Story
 
@@ -57,28 +57,35 @@ Recurring motifs carry this change: repair arms and sockets progress from safety
 | Default input | Action |
 | --- | --- |
 | W / A / S / D | Camera-relative direct movement; normalized diagonals |
-| Mouse | Independent aim; third-person mouse look |
-| Left mouse | Fire selected weapon |
-| Right mouse | Magnetic Traction |
-| Q | Cycle acquired Cannon, Mortar and Laser |
+| Mouse | Independent aim; third-person and First-Person Aim mouse look |
+| Left mouse | Fire or operate selected weapon/tool |
+| Right mouse | Click to toggle First-Person Aim (ADS) |
+| 1 / 2 / 3 / 4 | Direct select slot: 1 Cannon, 2 Magnet, 3 Mortar, 4 Laser |
+| Mouse wheel / Q | Cycle acquired slots in fixed order (1 → 2 → 3 → 4) |
 | Shift | Hold grounded acceleration; Phoenix upgrades this action |
-| F | Toggle Flotation |
-| E | Contextual use, including repair and deliberate final docking |
+| E | Contextual use, including full repair/reset and deliberate final docking |
 | Tab | Toggle map |
 | Escape | Pause and settings |
 | Space | Skip death; the ending also offers Skip |
 
-Bindings are remappable. The hull turns toward travel while the turret aims independently; this is direct movement, not tank steering. Direction changes remain responsive during boost. Stationary input and pushing against walls cannot build a run-up. Weapon switching preserves Heat and recovery and does not retarget launched shells. All owned abilities remain available.
+Bindings are remappable. The hull turns toward travel while the turret aims independently; this is direct movement, not tank steering. Direction changes remain responsive during boost. Stationary input and pushing against walls cannot build a run-up. Weapon/tool switching preserves Heat and recovery, does not retarget launched shells and skips unacquired slots. All owned abilities remain available. Flotation and Water Circulation are passive and require no manual toggle key.
 
 Third person follows behind and above the hull with one centred reticle. Mouse look remains independent of hull heading and works smoothly while firing or pulling, regardless of input order. Looking up cannot turn the camera into the ground or hull. Ramps and lifts preserve the movement frame. The reticle stays at the screen centre.
 
+Clicking Right Mouse toggles **First-Person Aim (ADS)**:
+- With **Cannon, Magnet or Laser** selected, the camera shifts into a zoomed turret/periscope first-person view (narrowing FOV by roughly 1.3×–1.5×, further enhanced by Weapon Scope) with the same centred reticle.
+- With **Mortar** selected, First-Person Aim raises into an elevated overhead periscope view for clear indirect lobbing over cover, without needing a separate picture-in-picture inset.
+- Driving remains at **1.0× normal speed** and **Shift acceleration remains usable** during First-Person Aim.
+- Clicking Right Mouse again, **switching weapon/tool slots** (`1–4`, wheel or `Q`), opening the map, pausing or dying exits First-Person Aim.
+- **Taking damage does not exit First-Person Aim**; instead, it adds a stronger screen-flash cue on top of normal hit blinking and knockback.
+
 Settings show an unobscured paused-scene preview. The driving camera remembers pitch, follow distance, height, shoulder offset and mouse sensitivity. Driving and ending shots share a radial render distance of 230 units by default. Reset restores the camera defaults. Third-person defaults: **pitch 15.3°, distance 15, height 2.5, shoulder offset 0**. Mouse sensitivity is **1–10, default 3**, corresponding to the former 1×–10× response without a multiplier label. Presentation settings do not change gameplay values.
 
-Clicking the playfield captures the mouse; pause and map release it. Without capture, middle-button drag turns the view alongside weapon inputs. One pause action opens settings, including while captured. The active playfield hides the native cursor. Gameplay never pulls the camera toward a solution. Wall and ceiling contact can shorten the camera arm along the requested sightline. After contact the arm holds its shortened length for 0.18 seconds of clearance before easing out. The field of view stays fixed. See [presentation](#10-presentation-and-interface).
+Clicking the playfield captures the mouse; pause and map release it. Without capture, middle-button drag turns the view alongside weapon inputs. One pause action opens settings, including while captured. The active playfield hides the native cursor. Gameplay never pulls the camera toward a solution. Wall and ceiling contact can shorten the third-person camera arm along the requested sightline. After contact the arm holds its shortened length for 0.18 seconds of clearance before easing out. Third-person field of view stays fixed; only First-Person Aim narrows it intentionally. See [presentation](#10-presentation-and-interface).
 
 ### Aim and damage feedback
 
-Cannon and Laser elevate/depress at most **40°** and remain level across same-height floor. At the boundary, barrel and firing direction stop while the reticle remains continuous. No angle-limit text or second ground cursor is shown. Required targets have supported firing positions within these limits. Visible surfaces agree with aim: translucent foreground cannot select an unrelated hidden floor, and transparency never removes collision. Floors, cover and roofs block real attacks.
+Cannon, Magnet and Laser elevate/depress at most **40°** (in both third-person and First-Person Aim) and remain level across same-height floor. At the boundary, barrel and firing direction stop while the reticle remains continuous. No angle-limit text or second ground cursor is shown. Required targets have supported firing positions within these limits. Visible surfaces agree with aim: translucent foreground cannot select an unrelated hidden floor, and transparency never removes collision. Floors, cover and roofs block real attacks.
 
 | Hull rule | Value |
 | --- | ---: |
@@ -88,7 +95,7 @@ Cannon and Laser elevate/depress at most **40°** and remain level across same-h
 | Player damage radius | 0.8 units, inset from hull |
 | Enemy and weak-point hit allowance | Radius 15% larger than target |
 
-Damage volumes do not replace solid-body collision or bypass armour. A damaging hit adds an impulse away from its source: about **1.2 units in the first 0.18 s**, stopped by walls and unsupported edges. It combines with driving without resetting speed or disabling steering, boost, aim, equipment changes or interaction. During recovery the hull blinks and cannot be damaged by further attacks; Cannon, Mortar, Laser and Magnet are disabled, then held fire resumes. Repeated hits do not extend recovery. Low HP changes lights, exhaust, accents and HUD colour, not control responsiveness.
+Damage volumes do not replace solid-body collision or bypass armour. A damaging hit adds an impulse away from its source: about **1.2 units in the first 0.18 s**, stopped by walls and unsupported edges. It combines with driving without resetting speed or disabling steering, boost, aim, equipment changes or interaction. During recovery the hull blinks (with an amplified screen-flash cue while in First-Person Aim) and cannot be damaged by further attacks; Cannon, Magnet, Mortar and Laser are disabled, then held fire resumes. Repeated hits do not extend recovery. Low HP changes lights, exhaust, accents and HUD colour, not control responsiveness.
 
 ### Shared Heat
 
@@ -101,23 +108,23 @@ Damage volumes do not replace solid-body collision or bypass armour. A damaging 
 | Cooling rate: base / filter upgrade | 50 / 62.5 Heat/s |
 | Active acceleration or maintained boost | 15 Heat/s |
 
-Weapon and boost costs add. Releasing Shift stops engine Heat and cools immediately despite coasting speed, but does not cancel the delay from a recent weapon/tool use. Four consecutive cold Cannon shots are safe; the fifth overheats.
+Weapon and boost costs add. Releasing Shift stops engine Heat and cools immediately despite coasting speed, but does not cancel the delay from a recent weapon/tool use. Seven consecutive cold Cannon shots are safe; the eighth overheats. Collecting a **Coolant Gear** immediately reduces Heat by **50** and clears Overheat if active.
 
-Overheat locks weapons and Magnet. Ordinary movement and Flotation remain usable; acceleration requires Circulation. With Circulation, boost can continue or restart and maintain red heat indefinitely. Displayed Heat caps at 100 without hidden self-damage or forced stops. Release allows deceleration and cooling.
+Overheat locks weapons and Magnet. Ordinary movement and automatic Flotation remain usable; acceleration requires Circulation. With Circulation, boost can continue or restart and maintain red heat indefinitely. Displayed Heat caps at 100 without hidden self-damage or forced stops. Release allows deceleration and cooling.
 
 An unlabelled clockwise ring around the sole reticle changes pale yellow → orange → flashing red, remaining red throughout Overheat. Steam, engine pitch and the Circulation hull reinforce it. Blue is reserved for magnetic affordances.
 
 ### Repair, death and persistence
 
-On death, the Tank reconstructs at the last Hive the player activated. The Old Repair Room is the starting anchor. The four refuges in [world and progression](#4-world-and-progression) offer repeatable repairs. Approaching opens the Hive; activation unfolds tools, sweeps maintenance light across the hull, restores HP and Heat, saves progress and pulses the world to communicate ordinary-enemy reset. Repeat repair may shorten animation; reconstruction uses the full cycle.
+On death, the Tank reconstructs at the last Hive the player registered. The Old Repair Room is the starting anchor. Refuges in [world and progression](#4-world-and-progression) offer repeatable repairs. Approaching opens the Hive, and **entering its inner 5-unit maintenance area automatically registers it as the reconstruction anchor** without requiring manual activation. Deliberate `E` activation unfolds tools, sweeps maintenance light across the hull, restores HP and Heat, saves progress and pulses the world to communicate ordinary-enemy reset. Repeat repair may shorten animation; reconstruction uses the full cycle.
 
-On its own floor, an active Hive reserves **18 units free of enemies, measured to body edges**. Spawns, reinforcements, patrols, pursuit, charges, pulls and drifting mines respect it. Entering the inner **5-unit** maintenance area ends pursuit; mobile enemies return home. A thin mint ring marks protection: incoming/outgoing attacks dissipate with sparks and a blocked sound; blast and contact cannot hurt the protected Tank. Magnet can operate machinery but cannot attack outside. Mortar preview shows boundary interception. Holding fire does not remove protection; leaving restores normal reach and vulnerability. Protection does not extend across floors.
+On its own floor, an active Hive reserves **18 units free of enemies, measured to body edges**. Spawns, reinforcements, patrols, pursuit, charges, pulls and drifting mines respect it. Entering the inner **5-unit** maintenance area ends pursuit; mobile enemies return home. A thin mint ring marks protection: incoming/outgoing attacks dissipate with sparks and a blocked sound; blast and contact cannot hurt the protected Tank. Magnet can operate machinery or pull nearby Coolant Gears inside the boundary, but cannot attack outside. Mortar preview shows boundary interception. Holding fire does not remove protection; leaving restores normal reach and vulnerability. Protection does not extend across floors.
 
-At zero HP, tracks stop, turret drops, lights extinguish and smoke rises. Music immediately stops and discards the failed encounter's continuation; machinery remains audible. A brief held view precedes a Hive-shaped iris closing and reopening around the reconstructed Tank. The sequence lasts about **three seconds**, is skippable, restores HP, clears Heat and retracts Flotation. Exploration music restarts from the beginning of the track selected according to permanent acquisitions, as defined in [music](#music).
+At zero HP, tracks stop, turret drops, lights extinguish and smoke rises. Music immediately stops and discards the failed encounter's continuation; machinery remains audible. A brief held view precedes a Hive-shaped iris closing and reopening around the reconstructed Tank. The sequence lasts about **three seconds**, is skippable, restores HP, clears Heat and resets camera to third person. Exploration music restarts from the beginning of the track selected according to permanent acquisitions, as defined in [music](#music).
 
 | Persists through rest, death and reload | Resets with the encounter |
 | --- | --- |
-| Abilities, equipment, active Hives, discovered geography | Ordinary enemies and temporary damage |
+| Abilities, equipment, registered Hives, discovered geography | Ordinary enemies, dropped Coolant Gears and temporary damage |
 | Open routes, completed machinery and restoration | Projectiles, mines, active fuses, combat crates and pressure vessels |
 | Supported magnetic-object positions | Temporary shield exposure; enemy plates return with their bearer |
 | Defeated persistent Bosses, completed finite courts including reserves | Unfinished Boss seals and reserve deployment |
@@ -129,34 +136,34 @@ Incomplete machinery must retain a supported local retry. Rest cannot reconstruc
 
 | Ability | Acquisition | Exploration / combat purpose |
 | --- | --- | --- |
-| Standard Cannon | Starting equipment | Break exposed supports, scrap and impact mechanisms / reliable direct fire |
+| Standard Cannon (Slot 1) | Starting equipment | Break exposed supports, scrap and impact mechanisms / high heat-efficiency mobile direct fire |
 | Overdrive | R1 Scrap Ram | Reverse conveyors, use momentum machinery / evade, reposition and ram |
-| Magnetic Traction | R2 workshop | Remove blue locks and reposition selected cover / strip shields, pull light enemies, disarm mines and intercept shells |
-| Flotation Chassis | R3 dry filter ferry berth | Cross the water network / change firing banks and avoid physically lower floor hazards |
-| Mortar | R2 cargo installation after Sorter | Reach protected overhead targets / delayed attacks over cover |
+| Magnetic Traction (Slot 2) | R2 workshop | Remove blue locks and reposition selected cover / strip shields, pull light enemies, disarm mines, intercept shells and retrieve dropped Coolant Gears |
+| Flotation Chassis (Passive) | R3 dry filter ferry berth | Automatically deploy pontoons across the water network / change firing banks and traverse flooded routes |
+| Mortar (Slot 3) | R2 cargo installation after Sorter | Reach protected overhead targets / delayed blast attacks and stagger over cover |
 | Phoenix Engine | R4 after Overseer | Break momentum shutters and use express routes / destroy ordinary opposition at full speed |
-| Laser | R5 after Phoenix | Reach receivers through mirrors / precise sustained and reflected weak-point damage |
-| Water Circulation | R6 after Laser and Guardian | Sustain hot routes and release thermal machinery / doubled red contact against all enemy categories |
+| Laser (Slot 4) | R5 after Phoenix | Reach receivers through mirrors / high-heat long-range precision and reflected weak-point damage |
+| Water Circulation (Passive) | R6 after Laser and Guardian | Sustain hot routes, furnace spills and release thermal machinery / doubled red contact |
 
-Phoenix upgrades Overdrive's existing input but counts as an acquisition. Circulation is passive. Acquisition routes and first-use lessons are defined only in [regional journeys](#7-regional-journeys).
+Phoenix upgrades Overdrive's existing input but counts as an acquisition. Flotation and Circulation are passive. Acquisition routes and first-use lessons are defined only in [regional journeys](#7-regional-journeys).
 
 ### Weapon values and behaviour
 
-| Parameter | Cannon | Mortar | Laser |
+| Parameter | Cannon (Slot 1) | Mortar (Slot 3) | Laser (Slot 4) |
 | --- | ---: | ---: | ---: |
-| Base damage | 1 per hit | 2 per blast | 3/s |
-| Heat | 20 per shot | 35 per launch | 24/s |
-| Minimum firing interval | 0.5 s | 1.05 s | Continuous |
-| Base reach | About 24 units from hull | 24-unit landing distance | 90-unit total path |
-| Additional limit | Straight flight | 1.15 s nominal flight, 10-unit rise, 3-unit blast radius | Up to 5 reflections |
+| Base damage | 1.5 per hit | 2.5 per blast | 3/s |
+| Heat | 14 per shot | 35 per launch | 42/s |
+| Minimum firing interval | 0.4 s | 1.05 s | Continuous |
+| Base reach | 30 units from hull | 24-unit landing distance | 90-unit total path |
+| Additional limit | Straight flight | 0.95 s nominal flight, 10-unit rise, 3-unit blast radius | Up to 5 reflections |
 
-**Cannon:** held fire repeats at cadence. Straight shells have no gravity, guidance, charge, reload or alternate ammunition. Ordinary cover stops them; designated scrap, supports and paddles respond physically. Recoil and scorch marks communicate impact without making ordinary walls destructible. Mobile targets and brief windows keep Cannon useful after other weapons.
+**Cannon:** held fire repeats at cadence. Straight shells have no gravity, guidance, charge, reload or alternate ammunition. Ordinary cover stops them; designated scrap, supports and paddles respond physically. Recoil and scorch marks communicate impact without making ordinary walls destructible. High heat-efficiency, responsive cadence and solid reach keep Cannon the primary workhorse for sustained skirmishing, mobile targets and brief windows throughout the entire campaign.
 
 **Mortar:** the launch-time aimed surface determines the arc, **actual collision determines explosion**, for player, ordinary-enemy and Boss shells alike. Contact with terrain, walls, ceilings, machinery or damage volumes detonates. A missing/moving support lets the shell continue forward under gravity; shells lost outside playable space disappear without a blast. Elevated trays are real aiming surfaces. Blasts respect solid cover. Overhead hits bypass ordinary frontal guard plates but not Boss roof armour. Survivors stagger as specified in their [enemy entries](#enemy-catalogue). Mortar does not home or pass roofs because the cursor lies beyond them.
 
-Mortar aim uses the normal reticle plus a light curved guide and dashed landing/blast ring. When the reticle points down across the side of cover, aim at the floor behind it. Keep the next shot’s guide visible while a shell is airborne. Forecast the continuing arc to its first collision, including lower floors beyond the intended point. Early interception shortens the guide and makes the ring amber; no predicted collision means no ring. A small vertical impact-camera view centres its crosshair on that same first collision, updates with the driving view and shows the camera’s forward direction at the top. An early interception changes the reticle to an amber cross. The view blanks when there is no return. Preview neither locks moving enemies nor promises damage through walls.
+Mortar aim uses the normal reticle plus a light curved guide and dashed landing/blast ring. When the reticle points down across the side of cover, aim at the floor behind it. Keep the next shot’s guide visible while a shell is airborne. Forecast the continuing arc to its first collision, including lower floors beyond the intended point. Early interception shortens the guide and makes the ring amber; no predicted collision means no ring. Clicking Right Mouse raises the camera into an elevated overhead periscope view centred on the lobbing sightline so the player can read landings behind cover directly without a separate inset window. Preview neither locks moving enemies nor promises damage through walls.
 
-**Laser:** holding fire sustains a beam. Opaque structure and nearer bodies stop it; reflection follows actual faces, including tilted or enemy-mounted mirrors. Reflected damage direction is the **last arriving segment**, not the player's position. Selecting Laser shows a thin dashed actual-path preview and final contact light: no Heat, damage or activation, available during Overheat, removed on switching, death or docking. The damaging beam follows it, retaining a faint guide where foreground obscures segments. The preview never moves the reticle or selects a target. Mirror puzzle rules are in [machinery](#5-machinery).
+**Laser:** holding fire sustains a high-heat precision beam. Opaque structure and nearer bodies stop it; reflection follows actual faces, including tilted or enemy-mounted mirrors. Reflected damage direction is the **last arriving segment**, not the player's position. High Heat cost keeps Laser a deliberate specialist tool for extreme reach, optical receivers and reflected weak-point bursts rather than a default sustained replacement for Cannon. Selecting Laser shows a thin dashed actual-path preview and final contact light: no Heat, damage or activation, available during Overheat, removed on switching, death or docking. The damaging beam follows it, retaining a faint guide where foreground obscures segments. The preview never moves the reticle or selects a target. Mirror puzzle rules are in [machinery](#5-machinery).
 
 ### Overdrive and Phoenix
 
@@ -191,19 +198,19 @@ Keep a continuous tank-width passage through roads, turns, doorways and lift lan
 | Movable cover travel | 12 units/s, clearance-limited |
 | Remove ordinary machinery lock / enemy shield | About 0.6 / 0.7 s |
 
-Blue grips, removable plates, mines and interceptable shells share a material language. Held input always scans with rings and sound, even without a target. A connected tether pulses toward the Tank and visibly strains the object without attracting the reticle. Walls, intervening cargo, release, excess reach or deliberate disengagement break it. Traction occupies the weapon and stops on Overheat with a short red failure pulse.
+Magnetic Traction occupies **Slot 2** of the weapon/tool bar, operates with Left Mouse and supports Right-Mouse First-Person Aim for precise targeting across cover. Blue grips, removable plates, mines, interceptable shells and dropped Coolant Gears share readable traction feedback. Held input always scans with rings and sound, even without a target. A connected tether pulses toward the Tank and visibly strains the object without attracting the reticle. Walls, intervening cargo, release, weapon switching, excess reach or deliberate disengagement break it. Traction stops on Overheat with a short red failure pulse.
 
 Ordinary locks loosen, tear free and fall beside their socket; the fixed lamp turns green and release persists. Early release lets an unfinished pull settle back. Any clear reachable approach works; no hidden rail-axis/standing-position test. Heavy machinery responds through its coupling, not by flying toward the Tank.
 
 Only repeatedly repositioned objects need rails: the cooling-passage barrier and Sorter shield, with optional mirror carriages using the same rules. Both ends have blue grips. Once acquired, moving or turning within reach does not drop the tether. Pulling moves the solid object toward the Tank, preserves partial position and pushes movable enemies along support without trapping them against walls. At obstacles, end stops or player-clearance limits, an immediate stop pulse/sound replaces pulling feedback and **Heat stops accumulating**; backing away resumes without reacquisition. Objects remain retractable and cannot cross unsupported edges. The test-bench crate is fixed cover.
 
-A shield tears aside and briefly staggers its bearer; it stays absent until encounter reset. Pulling can interrupt a clamp charge. Mines can be pulled/disarmed or shot outside their blast; blue shells can be intercepted. Flanking and cover remain alternatives. Magnet never grapples the Tank or tows it through voids. Moving a mirror changes position; rotation requires a visibly converting mounting.
+A shield tears aside and briefly staggers its bearer; it stays absent until encounter reset. Pulling can interrupt a clamp charge. Mines can be pulled/disarmed or shot outside their blast; blue shells can be intercepted. Dropped **Coolant Gears** can be pulled from range across cover or water directly into the Tank for immediate cooling and hull recovery. Flanking and cover remain alternatives. Magnet never grapples the Tank or tows it through voids. Moving a mirror changes position; rotation requires a visibly converting mounting.
 
 ### Flotation Chassis
 
-F mechanically deploys paired pontoons, without Heat cost and even during Overheat. Deployment cancels boost; acceleration remains unavailable while deployed, including on land. Water cruise is **1.15×** normal speed; deployed land travel is **0.75×**. Retraction requires support under the entire hull; attempts over deep water produce a short sound and warm ripple while remaining deployed, with no sinking timer, hidden damage or teleport.
+Flotation is a **passive** chassis upgrade with no manual toggle input. Driving onto connected water automatically unfolds the paired pontoons smoothly without Heat cost (including during Overheat), and driving back onto fully supported dry land automatically retracts them. Water cruise is **1.15×** normal speed. Grounded land travel and acceleration are completely unaffected. Entering water cancels grounded boost; boost remains unavailable while afloat.
 
-Ordinary tracks cannot cross unsupported water at any speed. Floats follow connected water and real low banks/ramps, not walls, voids or unrelated heights. Currents are readable and escapable/reversible. Weapons retain normal rules; projectiles, beams, blasts and overhead shells remain dangerous. Only physically lower contact hazards can be avoided. Wheels stop on water; wakes and a softer engine distinguish travel. Eligible red contact still works afloat, but grounded engine boost does not.
+Ordinary tracks cannot cross unsupported water at any speed. Floats follow connected water and real low banks/ramps, not walls, voids or unrelated heights. Currents are readable and escapable/reversible. Weapons, Magnet and First-Person Aim retain normal rules; projectiles, beams, blasts and overhead shells remain dangerous. Wheels stop on water; wakes and a softer engine distinguish travel. Eligible red contact still works afloat, but grounded engine boost does not.
 
 ### Water Circulation
 
@@ -216,15 +223,15 @@ A passive closed coolant loop uses jackets, moving pipes and steam; no new input
 | Full Phoenix | 24 |
 | Same-target repeat interval | 0.5 s |
 
-The multiplier applies once to positive base contact tiers. All enemy categories qualify, including shields, Scrap Ram and Bosses; ordinary ram immunity does not cancel Circulation. Bodies remain solid and hostile damage still applies. Staying hot trades ranged fire for contact and travel; cooling restores fire. Maximum speed and acceleration do not change.
+The multiplier applies once to positive base contact tiers. All enemy categories qualify, including shields, Scrap Ram and Bosses; ordinary ram immunity does not cancel Circulation. Bosses counter sustained close-range hull hugging with a warned radial vent/knockback response so red contact remains a deliberate window punish rather than passive facetanking. Bodies remain solid and hostile damage still applies. Staying hot trades ranged fire for contact and travel; cooling restores fire. Maximum speed and acceleration do not change.
 
 ## 4. World and progression
 
 ### Site, layers and refuges
 
-The city occupies a horseshoe industrial excavation around a furnace shaft, crossed by a broken transport bridge. The Foundry lies under the southern transit deck, Gardens in the western basin, Testworks through the rear/west cliff to the roof, and optics/circulation in one eastern structure above the central furnace. Routes follow freight, drainage and maintenance. Scenic distance suggests a larger civilization without making every platform playable.
+The city forms a compact, interconnected horseshoe industrial megastructure around a central furnace shaft, crossed by a broken transport bridge. Regions nest back-to-back with authentic industrial depth and structural continuity rather than spreading into disconnected rooms linked by long filler corridors: the Foundry lies under the southern transit deck, Gardens in the western basin, Testworks directly integrated above and behind freight to the roof, and optics/circulation in one eastern structure above the central furnace. Routes follow freight halls, broad multi-directional ramps (both north–south and east–west), drainage canals and maintenance galleries. Scenic distance suggests a larger civilization without making every platform playable.
 
-From the upper road and the level below, a retained room has an identifiable use and an entrance or service approach. A bridge or gallery visibly carries its load into an abutment, retaining wall or frame. Place supports outside the driving and navigation clearances on every level, including waterways. Omit scenic rooms that serve no discernible purpose.
+From the upper road and the level below, a retained room has an identifiable use and an entrance or service approach. A bridge or gallery visibly carries its load into an abutment, retaining wall or frame. Place supports outside the driving and navigation clearances on every level, including waterways. Omit scenic rooms that serve no discernible purpose and avoid contrived narrow bypass tubes (keep pure connector passages at or below 40 units).
 
 R2's turntable is the reference height. Neighboring authoring bands begin about eight world units apart, with smaller local offsets; these are not identical storeys or player-facing floor numbers. Real walls, floors, water and landings define access, not matching height alone. R1's recycling furnace and R7's central furnace are different machines in the same material/Heat network.
 
@@ -233,19 +240,19 @@ R2's turntable is the reference height. Neighboring authoring bands begin about 
 | R1 — Recycling Foundry | -2 to 0 | Under R2 south; press foundation borders the garden canal; maintenance gallery faces loading works |
 | R2 — Freight Exchange | -1 to +1 | Workshop, cargo decks and bridge underside overlap Gardens and Testworks approaches |
 | R3 — Sunken Gardens | -3 to -1 | Western basin; connected water around -2; pump terrace meets the eastern retaining wall |
-| R4 — Proving Grounds | -1 to +3 | Freight and water approach one lower installation; trial floor rises to the Phoenix roof return |
+| R4 — Proving Grounds | -1 to +3 | Freight and water approach one lower installation; trial floor rises directly above freight to the Phoenix roof return |
 | R5 — Silent Observatory | +1 to +5 | Beyond the orange bulkhead; upper galleries overlook R6 and the core |
-| R6 — Circulation Works | -5 to -1 | Below optics; internal descent, garden outlet and hot core route |
+| R6 — Circulation Works | -5 to -1 | Directly beneath optics; internal descent, garden outlet and hot core route |
 | R7 — Central Furnace | -7 to -5 | Predecessor rooms and core; old shaft rises to A below the press |
 
-| Refuge | Identity | Expeditions |
+| Primary refuge | Identity | Expeditions |
 | --- | --- | --- |
 | A — Old Repair Room | Starting room facing the bent press | Foundry, Scrap Ram, later foundation returns |
-| B — Central Transit | Split flywheel; orange bulkhead ahead, cage above, canal below | Three middle acquisitions and direct R4 retry |
+| B — Central Transit | Split flywheel; orange bulkhead ahead, cage above, canal below | Three middle acquisitions and R4 return |
 | C — Eastern Distribution Hall | Beyond bulkhead, three coolant mains at the service junction | Optics, circulation returns and late revisits |
 | D — Furnace Service Room | Deep core, empty predecessor berth | Final supply, Keeper and continued exploration |
 
-Refuges are complete protected rooms with broken hostile sightlines. Other alcoves and visibly broken service fixtures do not offer healing or respawn cues. Shared landmarks are actual structures seen again: the press from A, beneath the garden canal and beside D–A; the flywheel from B, its bridge underside, Phoenix's roof return and B–C cage; coolant mains linking C, optics, circulation and the garden retaining wall. The furnace exhaust spine supplies broad orientation.
+Four primary refuges anchor the world. Up to two additional local refuges (in R4 Proving Grounds and R6 Circulation Works) are permitted only if preserving authentic industrial depth in those regions would otherwise force contrived bypass tubes or excessive Boss retries. Refuges are complete protected rooms with broken hostile sightlines. Other alcoves and visibly broken service fixtures do not offer healing or respawn cues. Shared landmarks are actual structures seen again: the press from A, beneath the garden canal and beside D–A; the flywheel from B, its bridge underside, Phoenix's roof return and B–C cage; coolant mains linking C, optics, circulation and the garden retaining wall. The furnace exhaust spine supplies broad orientation.
 
 ### Three progression scales
 
@@ -292,7 +299,7 @@ The permanent refuge ring is **A–B** through the original workroom ascent afte
 
 Every Boss and every dense encounter, including optional fights and reinforcement waves, needs a short, safe retry. Measure from regained control at the last activated Hive to the first meaningful decision of the fight. Include travel, lifts, doors and combat on the approach. An earned return route should let the player bypass previously cleared fights and solved machinery.
 
-Keep shortcuts sparse. Before adding one, identify the specific stretch of completed play it saves and the view or piece of machinery that makes arriving there memorable. Prefer one shared return for a workshop and its arena. Open it from the far side, frame a familiar landmark from a new angle, and make its destination recognizable before the player commits. Merge neighboring returns that save the same walk.
+Keep shortcuts sparse and architecturally authentic. Before adding one, identify the specific stretch of completed play it saves and the view or piece of machinery that makes arriving there memorable. Prefer compact spatial folding—opening an actual doorway, hall link or ramp directly back onto a familiar landmark—over stretching long empty bypass tubes (no pure connector corridor should exceed 40 units) or artificial parallel conveyor highways. Prefer one shared return for a workshop and its arena. Open it from the far side, frame a familiar landmark from a new angle, and make its destination recognizable before the player commits. Merge neighboring returns that save the same walk.
 
 Inside-release doors generally become permanently bidirectional; their visible working face is accessible only from the earned side. A genuinely one-way carrier needs an independent visible return. Secondary approaches preserve the boundary they preview. Two equivalent slopes or parallel routes with the same exposure do not qualify as a shortcut.
 
@@ -329,9 +336,9 @@ Gameplay switches respond **only to weapons**: Cannon/Mortar impacts, appropriat
 
 Shape states the action; **yellow means ready, green means operated**. A closed striped metal cover conceals an unavailable target until its prerequisite is restored. Visible recesses and backplates establish directional access; a shot reaching a working face cannot fail because of an invisible coordinate/floor test. Failed actions give material-specific resistance, impact or failure pulses. Local latches are embedded in the affected door/machine, visible from the usable approach in the driving view. Remove same-side door interactions with no traversal, discovery or tactical purpose.
 
-Direct mechanical releases act immediately. Remote consequences have visible yellow cables/pipes ending at the actual object. The source latches immediately; green power advances along each branch, and **each destination activates when its own front arrives**, according to branch length. A nearby gate never waits for a farther branch. A local latch can open its own door immediately while its remote destination waits.
+Direct mechanical releases act immediately. Remote consequences have visible yellow cables/pipes ending at the actual object. The source latches immediately; green power advances swiftly along each branch and **each destination activates when its own front arrives, capped at a maximum total delay of 3 seconds** regardless of distance. A nearby gate never waits for a farther branch. A local latch can open its own door immediately while its remote destination completes. When a remote destination activates, a directional mechanical sound and a brief destination highlight on the map confirm the outcome without moving the camera.
 
-Wiring stays attached to floors, walls and frames, using simple axis-aligned north–south, east–west or vertical runs with necessary right-angle turns, not diagonal shortcuts or serpentine detours. Fixed wiring remains when doors retract or blue grips tear away. It cannot pass through closed machinery or leave disconnected floating lights. Saving/reconstruction retain incomplete transmission; completed links stay green without replay. Encountered distant links remain identifiable on the map.
+Wiring stays attached to floors, walls and frames, using simple axis-aligned north–south, east–west or vertical runs with necessary right-angle turns, not diagonal shortcuts or serpentine detours. Fixed wiring remains when doors retract or blue grips tear away. It cannot pass through closed machinery or leave disconnected floating lights. Saving/reconstruction retain incomplete transmission; completed links stay green without replay. Triggered distant links remain visible on the full map.
 
 Player attacks follow actual collision paths; earlier cover intercepts them. Enemy attacks do not solve progression. Major machinery changes support, access, cover or sightlines instead of merely animating beside an unrelated door. Use a few readable positions, visible stops and local recovery, not extra confirmation controls.
 
@@ -339,7 +346,7 @@ Player attacks follow actual collision paths; earlier cover intercepts them. Ene
 
 Conveyors exert a world-direction force on every body sharing support, including the Tank, enemies, movable cargo and wrecks on slopes. Ordinary opposing lanes run at **10.15 units/s**; Foundry and Keeper feed lanes at **3.2 units/s**. Walking loses ground against the former while Overdrive makes useful progress. Dark beds, side frames, end rollers, moving transverse treads and regular warm marks agree with real motion. Destroying a drive stops its belt for everyone and leaves the surface intact. Moving freight supplies changing cover; safe landings and combat/cooling bays divide long stretches.
 
-Released lifts run automatically between stops, occupied or empty, waiting **three seconds at each endpoint and before first departure**. No E, call button, boarding trigger or destination menu. Partial boarding pauses departure; a fully supported hull near an edge rides normally. An absent platform leaves an unwalkable recessed shaft. Couplings release the whole service, which persists; local landings allow safe waiting without precision jumps. Boss retry routes obey the travel requirements above.
+Reserve cyclic lifts for substantial multi-storey shafts; replace short single-band transitions (around 8 units of rise) with natural multi-directional ramps or architectural landings. Released lifts run automatically between stops at **10–12 units/s**, occupied or empty, waiting **three seconds at each endpoint and before first departure**. No E, call button, boarding trigger or destination menu. Partial boarding pauses departure; a fully supported hull near an edge rides normally. An absent platform leaves an unwalkable recessed shaft. Couplings release the whole service, which persists; local landings allow safe waiting without precision jumps. Boss retry routes obey the travel requirements above.
 
 Loads settle onto visible supports in safe catch zones and retain local recovery. A release may start a return, complete a crossing, change cover, form ascent or expose an optical line; the visible tray action remains consistent. These uses must not strand the Tank or demand a second unrelated confirmation.
 
@@ -351,17 +358,22 @@ Sluices change a real diversion plate between a few readable channel states. Wat
 
 Optical puzzles use broad visible mirror faces, receiver surfaces and openings, with stable supported shooting positions at a common useful height. Early tasks need one or two reflections. The challenge is discovering a route or changing orientation, not pixel aim, hidden standing points or simultaneous horizontal/vertical calibration. From the driving position, a working mirror shows a live reflection of the room, including the receiver and any screen blocking it. Aiming at the reflected target directs the Laser along the corresponding physical path from the muzzle. One hit on a receiver's collecting face permanently latches it. The cradle return, calibration gallery and final feed take light from their respective mirrors. Releasing the furnace counterweight supplies power to the final receiver. Required mirrors are scenery, never a uniquely surviving enemy. Optional mirror carriages are positioned before firing; simultaneous traction and Laser are not required. Fixed mirrors stay fixed; indexed mirrors follow the table above.
 
-### Thermal routes
+### Thermal routes and furnace spills
 
-Active hot floors use dark-red plates, pulsing orange grilles and sparse rising embers over the actual heated footprint. Heating rails add **28 Heat/s** alongside engine use, producing red contact during travel rather than idling against a shutter. Cold impacts recoil; red contact releases jammed fasteners. A restored cool bypass changes the same plates to dull green-grey and stops embers. Ordinary opposing-belt speed is retained rather than inventing a faster thermal conveyor.
+Heated floor plates and **shallow furnace spills** both operate through Shared Heat rather than dealing direct HP damage. Active hot floors use dark-red plates, pulsing orange grilles and sparse rising embers over the actual heated footprint; shallow furnace spills form glowing molten/slag pools integrated naturally into hot industrial work floors across Foundry, Circulation Works and Central Furnace rather than existing solely for a single isolated puzzle. Heating rails and spills add **28 Heat/s** alongside engine use, producing red contact during travel rather than idling against a shutter. Cold impacts recoil; red contact releases jammed fasteners. A restored cool bypass changes heated plates to dull green-grey and stops embers. Ordinary opposing-belt speed is retained rather than inventing a faster thermal conveyor.
 
-The first Circulation operation establishes a supported bridge and return lift, with a far-side permanent cool bypass. Later local lanes let the player choose red contact through opposition or a sheltered cooldown for ranged fire. The final core approach is one continuous heated corridor with a full-width red barrier, no parallel cold lane or shootable bypass. Its destruction permanently enables the descent lift; D–A supplies the later ordinary return.
+The first Circulation operation establishes a supported bridge and return lift, with a far-side permanent cool bypass. Multiple local thermal lanes and spill crossings let the player choose sustained red travel versus sheltered cooldown for ranged fire. The final core approach is one continuous heated corridor with a full-width red barrier, no parallel cold lane or shootable bypass. Its destruction permanently enables the descent lift; D–A supplies the later ordinary return.
 
 ## 6. Combat
 
 ### Encounter rules
 
-Combine a spatial pressure, a protected/mobile target and at least two meaningful responses. Ordinary groups usually use two or three complementary roles. Their arrivals and sightlines become readable before attacks overlap. Early heavy warnings take turns; authored late squads can overlap two **different** heavy threats, staggering starts by at least **0.5 s**. A third waits, and matching heavy weapons do not overlap warnings.
+Combine a spatial pressure, a protected/mobile target and at least two meaningful responses. Replace repetitive narrow-corridor pairs with distinct multi-role tactical rooms that use elevation, dual water banks, moving freight cover, turnable mirrors, thermal spills and pressure vessels. Arrivals and sightlines become readable before attacks overlap. Early heavy warnings take turns; authored late squads can overlap two **different** heavy threats, staggering starts by at least **0.5 s**. A third waits, and matching heavy weapons do not overlap warnings.
+
+Defeated enemies can drop a physical **Coolant Gear**—a slowly spinning gear with a glowing mint-cyan core and brass teeth (floating on water if dropped afloat):
+- **Drop rate:** **25–30%** from ordinary enemies; **100%** from Elites and destroyed Boss components.
+- **Effect:** hull contact or a Magnetic Traction pull consumes the gear immediately (even at full HP and zero Heat), restoring **1 hull segment (5 HP)** and reducing Heat by **50** (clearing Overheat immediately if active).
+- **Lifetime:** **12–15 seconds**, blinking during the final **3 seconds** before disappearing.
 
 Enemies use sight, physical cover and remembered sightings, not unseen positions through walls. A visible target within 80% of weapon reach starts engagement even outside a local encounter marker; retain warning time, cover, refuge safety, arena commitment and reserve deployment rules. The four cargo emplacements acquire across their full 55-unit range, including the lower corridor. Mobile enemies pursue the last sighting for **eight seconds**, within **32 units** of home. Guards/welders advance during recovery, skirmishers strafe during bursts, ranged specialists reposition and repairers follow damaged allies; fixed guns remain fixed. Refuge entry ends pursuit. Ordinary encounters allow retreat and need not require extermination. Directional sound and edge warnings communicate relevant off-screen threats; unrelated floors remain visually subordinate.
 
@@ -375,7 +387,7 @@ Both swimmers remain visible and damageable at the surface, follow connected wat
 
 All five arenas visibly seal with striped shutters and a mechanical cue only once the Tank fully enters. Dormant Bosses resist outside damage with protected-metal feedback. Seals persist through recovery and reserves; victory opens shutters and ends hazards, death/reload reset unfinished locks. Nearby refuges cannot bypass seals.
 
-Boss projectile warnings last at least **0.85 s**, lock before release and show both firing origins when applicable. Barrage circles persist through flight. Reserve hatches warn **two seconds** before attack; reserves are finite. Main projectile Bosses offer at least **one second recovery**. The Boss HUD remains visible behind cover.
+Boss projectile warnings last at least **0.85 s**, lock before release and show both firing origins when applicable. Barrage circles persist through flight. Reserve hatches warn **two seconds** before attack; reserves are finite. Main projectile Bosses offer at least **one second recovery**. Bosses answer sustained close-range hull hugging with a warned close-range vent/knockback counter so low-speed red contact remains a deliberate window punish rather than passive facetanking. The Boss HUD remains visible behind cover.
 
 ### Enemy catalogue
 
@@ -383,7 +395,7 @@ All enemy types and Bosses are defined here. Regional chapters specify placement
 
 #### Clamp Scout
 
-The two opening Scouts and the returning Scouts at the freight dispatch crossing and optical calibration have 1.5 HP. Two base Cannon hits or one reinforced hit wreck them. Other freight and Overseer reserve Scouts have 2 HP. The Testworks return and Keeper reserve Scouts have 3 HP. Movement 5.6, charge speed 13, reach 11; warning 1.1 s, recovery 1.5 s. Committed charge deals 1 hull segment.
+The two opening Scouts, the returning Scouts at the freight dispatch crossing and optical calibration, and other freight/Overseer reserve Scouts have 2 HP. Two base Cannon hits or one reinforced hit wreck them. The Testworks return and Keeper reserve Scouts have 3 HP. Movement 5.6, charge speed 13, reach 11; warning 1.1 s, recovery 1.5 s. Committed charge deals 1 hull segment.
 
 Low rust-orange jaws and a horizontal sensor identify a whole-body charge. Sidestep, bait solid cover and punish the stagger; retreating along its line remains dangerous.
 
@@ -455,31 +467,31 @@ Broad pontoons, circular intake and removable blue grille. Remains afloat; sucti
 
 #### Interceptor
 
-Hearth HP 12; movement 11.2, charge speed 26, reach 11; warning 0.75 s with final 0.35 s locked, recovery 0.75 s. Charge damage 1 segment. Initial readiness 0.4–0.7 s; sight reacquisition 0.2 s; post-recovery pause 0.12 s. Mortar deals full damage and causes 0.2 s flinch, after which the committed attack resumes without losing elapsed warning.
+Hearth HP 8; movement 11.2, charge speed 26, reach 11; warning 0.75 s with final 0.35 s locked, recovery 0.75 s. Charge damage 1 segment. Initial readiness 0.4–0.7 s; sight reacquisition 0.2 s; post-recovery pause 0.12 s. Mortar deals full damage and causes 0.2 s flinch, after which the committed attack resumes without losing elapsed warning.
 
 Red forward prongs; predicts observed movement until commitment. Brake or reverse late, bait cover, or punish recovery.
 
 #### Bastion
 
-HP: cooling west service 24; western furnace feed 27. Movement 7.6, reach 24; warning 0.85 s, recovery 0.75 s. Three-shot fan, projectile speed 36, damage 1 segment per hit. Frontal damage reduction 60%; blue shield absorbs 75% of cold Phoenix impact outside recovery. Initial readiness 0.4–0.7 s; sight reacquisition 0.2 s; post-recovery pause 0.12 s. Mortar deals full damage and causes 0.2 s flinch, after which the committed attack resumes without losing elapsed warning.
+HP: cooling west service 12; western furnace feed 14. Movement 7.6, reach 24; warning 0.85 s, recovery 0.75 s. Three-shot fan, projectile speed 36, damage 1 segment per hit. Frontal damage reduction 60%; blue shield absorbs 75% of cold Phoenix impact outside recovery. Initial readiness 0.4–0.7 s; sight reacquisition 0.2 s; post-recovery pause 0.12 s. Mortar deals full damage and causes 0.2 s flinch, after which the committed attack resumes without losing elapsed warning.
 
 Thick side armour and a conspicuous blue front shield. Magnetic tension rocks the plate before tearing it off its mount and dropping it onto the floor. Magnet removal, overhead Mortar, rear shots, recovery windows and red impact counter it.
 
 #### Siege Carrier
 
-Cooling battery HP 20; movement 5, reach 55; warning 0.95 s, recovery 1.4 s. Six shells, arc height 9, flight 1.1 s, damage 2 segments per impact. Initial readiness 0.4–0.7 s; sight reacquisition 0.2 s; post-recovery pause 0.12 s. Mortar deals full damage and causes 0.2 s flinch, after which the committed attack resumes without losing elapsed warning.
+Cooling battery HP 11; movement 5, reach 55; warning 0.95 s, recovery 1.4 s. Six shells, arc height 9, flight 1.1 s, damage 2 segments per impact. Initial readiness 0.4–0.7 s; sight reacquisition 0.2 s; post-recovery pause 0.12 s. Mortar deals full damage and causes 0.2 s flinch, after which the committed attack resumes without losing elapsed warning.
 
 Twin auxiliary mortar cups; current-position and projected-position markers lead to two staggered three-shell brackets. Prediction uses its own flight time. Change direction or stop after lock, rush recovery, use cover or interrupt.
 
 #### Prism Sentinel
 
-Observatory north gallery HP 20; movement 6.4, reach 32; warning 0.9 s, recovery 0.85 s. Four-shot fan, projectile speed 34, damage 1 segment per hit. Initial readiness 0.4–0.7 s; sight reacquisition 0.2 s; post-recovery pause 0.12 s. Mortar deals full damage and causes 0.2 s flinch, after which the committed attack resumes without losing elapsed warning.
+Observatory north gallery HP 11; movement 6.4, reach 32; warning 0.9 s, recovery 0.85 s. Four-shot fan, projectile speed 34, damage 1 segment per hit. Initial readiness 0.4–0.7 s; sight reacquisition 0.2 s; post-recovery pause 0.12 s. Mortar deals full damage and causes 0.2 s flinch, after which the committed attack resumes without losing elapsed warning.
 
 Tall pale mirror ribs reflect frontal Laser. Reposition, lob over cover or attack its rear.
 
 #### Flanker
 
-HP: optical vestibule 15; furnace loading floor 18. Movement 12.4, reach 36; warning 0.55 s, recovery 0.7 s. Six shots at 0.18 s spacing, projectile speed 36, damage 1 segment per hit. Initial readiness 0.4–0.7 s; sight reacquisition 0.2 s; post-recovery pause 0.12 s. Mortar deals full damage and causes 0.2 s flinch, after which the committed attack resumes without losing elapsed warning.
+HP: optical vestibule 9; furnace loading floor 10. Movement 12.4, reach 36; warning 0.55 s, recovery 0.7 s. Six shots at 0.18 s spacing, projectile speed 36, damage 1 segment per hit. Initial readiness 0.4–0.7 s; sight reacquisition 0.2 s; post-recovery pause 0.12 s. Mortar deals full damage and causes 0.2 s flinch, after which the committed attack resumes without losing elapsed warning.
 
 Burgundy panels and twin antennae; reacquires visible movement between rounds, strafes through firing and recovery, and evades visible airborne Mortars. Direct fire, interception or Mortar where terrain restricts motion are effective.
 
@@ -513,23 +525,24 @@ Tracks between attacks, then holds facing through warning, attack and recovery. 
 
 The port feed powers paired seekers, walking shells and bracketing salvos. The starboard feed powers battery volleys, crossfire and cross-lane barrages. Either feed takes damage continuously. Destroying one removes its attacks and interrupts its unlaunched shots. The exposed core uses precision pairs, fans, a traversing heat beam and ground attacks. Below 40%, its fan can overlap a delayed ground strike. Reserve pairs become eligible at 65% and 32%; at most two are alive/deploying. Destroy feeds to stop their belts and open flanks; once both are gone, the core remains vulnerable even during attacks.
 
-Target duration is 20–40 seconds with ordinary or fully reinforced weapons, without a forced timer or phase damage quota. Endurance belongs mainly to the core; feeds dismantle quickly. Warned indirect fire counters permanent crate shelter using sightings or incoming fire, never unseen movement through walls. Mortar, relocation, reflection and red ramming remain useful. Full-speed red damage carries through a destroyed feed into the core; three clean impacts can win, without a component cap.
+Target duration is 20–40 seconds with ordinary or fully reinforced weapons, without a forced timer or phase damage quota. Endurance belongs mainly to the core; feeds dismantle quickly, and each destroyed feed drops a Coolant Gear. Warned indirect fire counters permanent crate shelter using sightings or incoming fire, never unseen movement through walls. Cannon, Mortar, Laser reflection, Magnetic gear retrieval and timed red contact remain useful; Keeper answers sustained close-range hugging with a warned vent/knockback pulse rather than permitting passive facetanking.
 
 ### Encounter allocation
 
 Foundry introduces Scout, Turret, Guard, Skirmisher and Welder; freight/water add long aim, artillery and mines; optics/late industry combine reflection and repair with familiar threats. At the dispatch crossing, a familiar Clamp Scout charges across the Fixed Turret’s firing lane. In optical calibration it closes distance beside a Mirror Inspector. Early revisits retain ordinary defenders.
 
-A bank-visible patrol previews water combat without blocking dry acquisition. Preserve the first Flotation crossing. Later introduce a lone Hunter with a pier, then a lone Dredger in a separate pump pocket. The optional condensate basin combines one each with cover and two banks, staggering suction before the Hunter commits. Calm canals separate encounters; required water routes are not extermination gates.
+A bank-visible patrol previews water combat without blocking dry acquisition. Preserve the first Flotation crossing. Later introduce a lone Hunter with a pier, then a lone Dredger in a separate pump pocket. Sunken Gardens also features **one to two Elite encounters** anchoring a signature dual-bank water court and deep canal/dock approach, pairing land/water sightlines with cover and resting banks. The optional condensate basin combines one Hunter and one Dredger with cover and two banks, staggering suction before the Hunter commits. Calm canals separate encounters; required water routes are not extermination gates.
 
 | Encounter | Roster / total HP | Spatial decision |
 | --- | --- | --- |
-| Optical vestibule | Flanker + ordinary Turret / 21 | Nine-unit roof favors mobile Cannon; bounded pursuit, relief before gallery |
-| Observatory north gallery | Prism + Rail Sniper / 25 | Open Mortar arc, long wall breaks rail line; pair activates on own approach or provocation |
-| Cooling west service | Bastion + Miner / 29 | Nine-unit roof; shield removal, flanking, direct fire and mine clearance; stays west |
-| Separator battery court | Siege + Welder / 28 | Open counter-battery arc; separator and turn divide it from shield lesson; activates on approach/provocation, no kill-count screen lock |
-| Furnace receiving bay | Interceptor + ordinary Rail Sniper / 18 | Broad charge introduction; both stay in bay, pause in connecting passage |
-| Furnace loading floor | Flanker + Interceptor / 30 | Open east loading area supports direct fire, Mortar and red impact; combines two previously introduced enemies, no extra support |
-| Western furnace feed | Bastion + Repairer / 33 | Nine-unit roof, shield/support priority; stays west of transfer partition; final optical work and quiet Boss approach follow without another wave |
+| Sunken Gardens water court & deep dock | 1–2 Elites + water/bank support / 12–16 | Dual-bank Flotation crossing, cover piers and sluice currents; rewards flanking and Magnetic gear pulls |
+| Optical vestibule | Flanker + ordinary Turret / 15 | Nine-unit roof favors mobile Cannon; bounded pursuit, relief before gallery |
+| Observatory north gallery | Prism + Rail Sniper / 16 | Open Mortar arc, long wall breaks rail line; pair activates on own approach or provocation |
+| Cooling west service | Bastion + Miner / 17 | Nine-unit roof; shield removal, flanking, direct fire and mine clearance; stays west |
+| Separator battery court | Siege + Welder / 19 | Open counter-battery arc; separator and turn divide it from shield lesson; activates on approach/provocation, no kill-count screen lock |
+| Furnace receiving bay | Interceptor + ordinary Rail Sniper / 14 | Broad charge introduction; both stay in bay, pause in connecting passage |
+| Furnace loading floor | Flanker + Interceptor / 18 | Open east loading area supports direct fire, Mortar and red contact; combines two previously introduced enemies, no extra support |
+| Western furnace feed | Bastion + Repairer / 20 | Nine-unit roof, shield/support priority; stays west of transfer partition; final optical work and quiet Boss approach follow without another wave |
 
 Middle acquisitions assume only Cannon/Overdrive and base hull. Magnet's dispatch pair, gantry shield/sniper and open-roof assembly artillery are separate fights. Reservoir's first sniper is on a reachable bank behind short cover, with the filter-bank pair later. The cargo battery intentionally cannot be countered on first passage, but retreat stays open. Other branch abilities help without becoming hidden entry requirements.
 
@@ -541,7 +554,7 @@ Player arcs follow [abilities](#weapon-values-and-behaviour); enemy arcs are spe
 
 Wood-braced crates have **2 HP**, breakable by fire, rams or committed charges; steel remains solid. Charge warnings show the whole swept body and path ends. Pressure vessels ignite on first hit/ram and explode after a full **0.8 s** fuse, within **5.5 units**, for **3 enemy damage / 8 Tank HP**. Extra shots do not shorten the fuse; each chained vessel warns for its own full duration. Cover intact at blast onset protects even if that blast destroys it. Combat props reset; route restoration does not.
 
-Shallow furnace spill is traversable and deals **5 HP every 0.5 s**, independently of ordinary hit protection. Physical exit ramps remain available; acceleration shortens exposure without automatic rescue.
+Shallow furnace spills are traversable thermal hazards that build **Shared Heat** continuously (at **28 Heat/s**, rather than dealing direct HP damage), matching heated floor plates under [thermal routes and furnace spills](#thermal-routes-and-furnace-spills). Natural spill pools appear across Foundry, Circulation Works and Central Furnace; acceleration shortens exposure and Water Circulation enables sustained passage without automatic rescue.
 
 ## 7. Regional journeys
 
@@ -549,7 +562,7 @@ This section owns local layouts, acquisition lessons, returns and narrative/arch
 
 ### R1 — Recycling Foundry
 
-**Building:** a bent press spans recessed production pits. Its legs define boundaries and maintenance lanes; supported conveyor frames cross pits. Thick dirty refractory courses, teal housings, soot above exhausts and cargo abrasion distinguish work from quieter service areas. Roof gaps light worn edges; furnace mouths give local warmth against cool fill. Press blows and conveyor clatter organize the line. The opening doorway at A frames the real press later recognized beneath the Gardens and beside the deep shaft.
+**Building:** a bent press spans recessed production pits. Its legs define boundaries and maintenance lanes; supported conveyor frames cross pits, while natural shallow furnace spills warm the lower work floors. Thick dirty refractory courses, teal housings, soot above exhausts and cargo abrasion distinguish work from quieter service areas. Roof gaps light worn edges; furnace mouths give local warmth against cool fill. Press blows and conveyor clatter organize the line. The opening doorway at A frames the real press later recognized beneath the Gardens and beside the deep shaft.
 
 **Route:** A faces one shared ramp with a downhill conveyor. Solid sides prevent walking around it or leaving sideways; the lower landing enters press-side bays, freight underpasses and an open machine court. A visible Scout introduces threat before attacking. Passing cargo interrupts a Turret's line, allowing following cover or moving to a firing position.
 
@@ -589,7 +602,7 @@ The cargo-battery readout shows four miniature Mortar emblems, one for each empl
 
 **Acquisition:** the dry filter approach is independently reachable with Cannon/Boost. Bank turns preview debris-carrying water, the far inspection landing and B's actual bridge. One exposed sluice latch changes a diversion plate and flow; a later lateral current provides another traversal situation, not a duplicate adjacent control. The ferry maintenance berth houses Flotation beside a calm launch basin whose first landing is already visible.
 
-**Development and return:** after the safe crossing, a bank Turret covers the short current-assisted route. A pump-island/filter-wall detour breaks sight and gives another firing bank. Later swimmers develop movement without assuming Magnet/Mortar. Floating beneath the familiar bridge reveals B from below; the far-bank latch opens a permanent dry inspection return. The workshop rear opening permits starting Magnet's expedition directly. Another channel reaches R4's inspection grille; until the combined tools are available it remains a reversible preview, independent of the completed Flotation loop.
+**Development and return:** after the safe crossing, a bank Turret covers the short current-assisted route. A pump-island/filter-wall detour breaks sight and gives another firing bank. Later swimmers, a second distinct sluice channel and **one to two Elite encounters** anchoring a dual-bank water court and deep dock develop Flotation combat without assuming Magnet/Mortar. Floating beneath the familiar bridge reveals B from below; the far-bank latch opens a permanent dry inspection return. The workshop rear opening permits starting Magnet's expedition directly. Another channel reaches R4's inspection grille; until the combined tools are available it remains a reversible preview, independent of the completed Flotation loop.
 
 The canal follows the actual press foundation to R1's service passage. From the far-bank care court, a south maintenance walk turns west to A's east door. Its full-width door exposes an embedded latch only toward the Gardens, preserves the initial commitment and permanently opens both ways without requiring the plant. Later tower descent reaches the upper inspection walk; the cooling outlet meets a lower height of the same retaining wall. The region has no Boss or extra Hive.
 
@@ -605,7 +618,7 @@ On the impact floor, a bottle-fed Welder works in front of the observation booth
 
 **Combined entrance:** freight frontage overlooks the load and upper trial floor; the garden channel reaches the same foundation beneath it. Magnet tears the blue inspection grille, Flotation crosses to a dry rear landing behind the freight bulkhead, and Mortar hits the protected horizontal load surface. The load changes cover and forms supported ascent. No early direct line or shorter dry reach solves the top target. Each step permits retreat. Immediately after ascent, an inside maintenance connection opens toward B before combat.
 
-**Preparation and climax:** observation rooms show failed hulls, buffers and the real runway. Fixed cover and firing positions develop the three tools; an artillery unit, a guard and a Welder around passing freight offer a choice of targets in one short encounter, without waves, reserves or a kill-count exit. A quiet view back toward B and the near-arena direct service return separate it from Overseer. The earned route bypasses the water, machinery and preparation fight on repairs/retries; paired freight lanes support both directions.
+**Preparation and climax:** observation rooms show failed hulls, buffers and the real runway. Fixed cover and firing positions develop the three tools; an artillery unit, a guard and a Welder around passing freight offer a choice of targets in one short encounter, without waves, reserves or a kill-count exit. A quiet view back toward B and a compact architectural return (using natural ramps and overlapping rooms rather than a stretched conveyor bypass, or a local R4 refuge if preserving industrial depth requires it) separate preparation from Overseer. The earned route bypasses the water, machinery and preparation fight on repairs/retries.
 
 Overseer concludes the middle stage. After victory, a quiet supported approach reaches Phoenix, with no ordinary gauntlet between Boss and reward. The cradle faces the actual test axis, weakened partition and safe braking apron. After this lesson, the roof return reveals the familiar flywheel and descends to the **starting side of the original orange bulkhead**, remaining outside C. A calm apron permits cooling before the decisive run. Breaking that barrier completes the outer loop; C's far side can then release cage/express service. The fixed return ledge passes south of the open Transit–Testworks lift shaft without waiting for its platform. A crash-recovery branch offers optional armour.
 
@@ -629,13 +642,13 @@ Laser's first broad reflection restores the remembered optical machinery and the
 
 The separator's outer lane exposes the Tank to the distant lobber. Its screened inner path breaks direct observation but meets a Welder's approach; already-aimed Mortars still require movement. Both lanes allow retreat and meet in an open service crossing, without a movable barrier, kill-count gate or compulsory shot switch.
 
-**Circulation loop:** the cold installation apron leads into the first hot bridge operation defined under [thermal routes](#thermal-routes). Its bridge, lift return and permanent cool bypass establish a useful local loop. A following lane offers sustained red contact versus sheltered cooling, and a familiar overlook separates acquisition from the final descent. The industrial outlet opens from inside to the known garden retaining wall; its opposite housing prevents early access. The condensate-island revisit develops Flotation as a combat approach.
+**Circulation loop:** the cold installation apron leads into the first hot bridge operation defined under [thermal routes and furnace spills](#thermal-routes-and-furnace-spills). Its bridge, lift return and permanent cool bypass establish a useful local loop. Multiple following thermal lanes and shallow furnace spill pools offer genuine sustained red-contact shortcuts versus sheltered cooling for ranged fire, and a familiar overlook separates acquisition from the final descent. The industrial outlet opens from inside to the known garden retaining wall; its opposite housing prevents early access. The condensate-island revisit develops Flotation as a combat approach.
 
 Return to the hot passage seen on arrival. Circulation now releases the deeper connection to R7, while the previously restored optical descent remains visible in the same pipe network. This is penetration of one building, not presenting two independent keys at C.
 
 ### R7 — Predecessors and Central Furnace
 
-**Building:** massive refractory ribs converge on one deep furnace well. Charcoal surfaces, deeply worn mounts, thick door reveals and smaller predecessor rooms precede the journey's largest coherent interior. Keep dominant forms few: foundation, feed, core and service berth. Restrained task pools illuminate familiar hull sockets; reflected floor light and core illumination preserve routes, cover and warnings. Muffled activity and low pressure replace upper-city daylight.
+**Building:** massive refractory ribs converge on one deep furnace well, with shallow furnace spill pools distributed naturally along hot service floors. Charcoal surfaces, deeply worn mounts, thick door reveals and smaller predecessor rooms precede the journey's largest coherent interior. Keep dominant forms few: foundation, feed, core and service berth. Restrained task pools illuminate familiar hull sockets; reflected floor light and core illumination preserve routes, cover and warnings. Muffled activity and low pressure replace upper-city daylight.
 
 **Arrival:** the furnace glimpsed from R5/R6 is now reachable. Short connected rooms show dismantled predecessors, a body attached to a pipe, worn cradles and an empty interface. Recognize A's actual press foundation from below, reach D and release D–A before final supply or Keeper. A nearby retired service room offers quiet armour exploration with a local return; no new ability, refuge or restoration checklist intervenes.
 
@@ -654,17 +667,17 @@ Ten one-time discoveries span different stages and detour types: easy local find
 | Armour 3 | Discarded-chassis recovery pocket beside Phoenix runway, full-speed breakthrough and short return to Testworks | +1 segment / 5 HP |
 | Armour 4 | Optical maintenance mezzanine recognized from another floor; remove blue retaining plate to enter workspace | +1 segment / 5 HP |
 | Armour 5 | Retired predecessor service room near D, quiet inspection and nearby return | +1 segment / 5 HP |
-| Cannon reinforcement | Upper freight inspection spur store released by clearing the four remembered artillery positions; retreat stays open, battery stays cleared | Damage 1 → 1.5 |
-| Mortar reinforcement | Horizontal circular tray on an inspection cabinet behind low cover; lob through framed opening to open adjacent reward room | Damage 2 → 3 |
+| Cannon reinforcement | Upper freight inspection spur store released by clearing the four remembered artillery positions; retreat stays open, battery stays cleared | Damage 1.5 → 2.25 |
+| Mortar reinforcement | Horizontal circular tray on an inspection cabinet behind low cover; lob through framed opening to open adjacent reward room | Damage 2.5 → 3.75 |
 | Laser reinforcement | Signal-tower instrument recess beyond Guardian; dish restoration rewards the climb | Damage 3 → 4.5/s |
 | Cooling filter | Later condensate-island revisit; Flotation bypasses defended pump-room front, nearby bank closes return | Cooling 50 → 62.5/s (+25%) |
-| Weapon scope | Rangefinding workshop branch; move a maintenance screen to expose side entrance; long firing line demonstrates reach | Cannon/Mortar range 24 → 36 (+50%) |
+| Weapon scope | Rangefinding workshop branch; move a maintenance screen to expose side entrance; long firing line demonstrates reach | All ranged weapons +50% range (Cannon 30 → 45, Mortar 24 → 36, Laser 90 → 135) + enhanced First-Person Aim zoom |
 
-Equipment persists through repair, death and reload without repeated collection. Reinforcement preserves rate, range and blast radius; cooling preserves delay, costs and Overheat thresholds; scope preserves damage, Cannon speed, Mortar duration and firing rate, leaves Laser range unchanged and extends Mortar preview reach. Pickup fills only an added armour segment.
+Equipment persists through repair, death and reload without repeated collection. Reinforcement preserves rate, range and blast radius; cooling preserves delay, costs and Overheat thresholds; scope preserves damage, Cannon speed, Mortar duration and firing rate, extends Cannon, Mortar and Laser reach by 50% (including Mortar preview reach) and increases First-Person Aim magnification. Pickup fills only an added armour segment.
 
 Acquisition pairs a pictogram/name with the numerical benefit. Persistent HUD cards show Armor's five collection pips, Cooling +25%, each reinforced weapon +50%, and the telescopic-reticle Scope +50% range. Reinforced Cannon/Mortar rounds are brighter and larger, Mortar adds an inner blast ring and Laser a thicker core. The selected weapon occupies the turret cradle. Cannon has a long barrel and gains a copper recoil jacket, Mortar a raised cup with two brass pressure bands, and Laser a ceramic projector with a stepped focusing iris. A reinforced Cannon shot has a short white muzzle flash and a metallic return stroke.
 
-Tankle carries the equipment it has collected. Overdrive adds a rear gearbox which Phoenix replaces with twin exhausts. The magnetic winch opens its blue pole shoes when used. The folded flotation tanks swing down alongside the tracks when deployed. The copper circulation loop shows flow during red contact. Each armour pack fits one location: Foundry nose, Reservoir left track guard, Proving right track guard, Lens turret cheeks and Hearth rear apron. The filter opens while Heat falls. The rangefinder extends for Cannon and Mortar and stows for Laser.
+Tankle carries the equipment it has collected. Overdrive adds a rear gearbox which Phoenix replaces with twin exhausts. The magnetic winch opens its blue pole shoes when used. The folded flotation tanks swing down automatically alongside the tracks upon entering water and fold back on dry land. The copper circulation loop shows flow during red contact. Each armour pack fits one location: Foundry nose, Reservoir left track guard, Proving right track guard, Lens turret cheeks and Hearth rear apron. The filter opens while Heat falls. The rangefinder extends for all three ranged weapons (Cannon, Mortar and Laser).
 
 ## 9. Ending
 
@@ -687,7 +700,7 @@ The completion card contains exactly **Mission Accomplished**, **Continue** and 
 
 ### Architecture, lighting and horizon
 
-Regional form comes before palette. Workshops have substantial walls, ceilings, foundations, door faces and coherent service/cargo openings. Plazas, banks, outdoor bridges, inspection walks and optical courts remain open where justified. Alternate compact interiors and framed reveals instead of continuous exposed platforms or repeated narrow corridors. Major regions have internal height change and visible relationships to neighbors; two endpoint lifts alone do not make a building.
+Regional form comes before palette. Workshops have substantial walls, ceilings, foundations, door faces and coherent service/cargo openings. Plazas, banks, outdoor bridges, inspection walks and optical courts remain open where justified. Alternate compact interiors, broad industrial halls and framed reveals instead of continuous exposed platforms or repeated narrow filler corridors (keep pure connector passages at or below 40 units). Major regions have authentic industrial depth, internal height change via multi-directional ramps (both north–south and east–west) and visible architectural relationships to neighbors; two endpoint lifts alone do not make a building. Give major tactical spaces dynamic industrial machinery—moving freight cover, turnable mirrors, thermal spills and pressure vessels—rather than static uniform corridors.
 
 Repeat each region’s characteristic wall finish across its main rooms, door reveals and service bays. From the driving seat, a player approaching a junction should be able to recognize the next region by its construction and materials before crossing the threshold. Keep the local finish recognizable under both daylight and work lamps.
 
@@ -746,32 +759,37 @@ The title screen always offers **New Game**, which starts at the Old Repair Room
 | HUD element | Behaviour |
 | --- | --- |
 | Hull, lower left | A hull symbol and unlabelled segments without a number; acceleration gauge may sit beside it, Heat may not |
-| Reticle | Sole aim cursor with the Heat ring defined in core systems |
-| Equipment tray | The selected weapon and installed tools use distinct pictograms and their current bindings; acquired tools/upgrades persist visibly after notice/reload |
-| State | Flotation deployed, boost active, full Phoenix and red Circulation reflected on both body and equipment |
+| Reticle | Sole aim cursor with the Heat ring defined in core systems (shared across third-person and First-Person Aim) |
+| Equipment tray | The four weapon/tool slots (**1 Cannon, 2 Magnet, 3 Mortar, 4 Laser**) and installed passive modules use distinct pictograms and current bindings; acquired tools/upgrades persist visibly after notice/reload |
+| State | Automatic Flotation deployment on water, boost active, full Phoenix, First-Person Aim and red Circulation reflected on body and/or HUD |
 | Boss, top centre | An unlabelled health bar during a sealed encounter, even behind cover. Moving armour, exposed parts and impact feedback communicate vulnerability. |
 
-Use the same silhouettes on HUD/map: long Cannon barrel; raised tube/lob for Mortar; straight ray for Laser; pontoons/waves for Flotation; engine chevrons for Overdrive; stacked armour for capacity; framed fan for cooling; scope reticle for range. Phoenix upgrades the acceleration slot; weapons show cycling while tools retain their own actions. Optional improvement displays follow [equipment](#8-optional-equipment).
+Use the same silhouettes on HUD/map: long Cannon barrel; magnetic pole shoes for Magnet; raised tube/lob for Mortar; straight ray for Laser; pontoons/waves for Flotation; engine chevrons for Overdrive; stacked armour for capacity; framed fan for cooling; scope reticle for range. Phoenix upgrades the acceleration slot; the four active slots (`1–4`) show direct selection and cycling while passive modules (Flotation, Circulation) remain active without a toggle binding. Optional improvement displays follow [equipment](#8-optional-equipment).
 
-Contact acquires modules; deliberate nearby use can also collect. A pulse and about **eight seconds** of pictorial control feedback use actual bindings and show new weapons' cycle/fire relation. Keep player control and safe first-use space rather than forced pauses or paragraphs. Mouse bindings use a mouse silhouette with the bound button highlighted in both the equipment tray and acquisition notice. First-use glyphs disappear once learned. Uncaptured mouse look can be hinted until used. Low-priority help yields during combat.
+Contact acquires modules; deliberate nearby use can also collect. A pulse and about **eight seconds** of pictorial control feedback use actual bindings and show new slots' direct-select/cycle/fire relation (including Right-Mouse First-Person Aim). Keep player control and safe first-use space rather than forced pauses or paragraphs. Mouse bindings use a mouse silhouette with the bound button highlighted in both the equipment tray and acquisition notice. First-use glyphs disappear once learned. Uncaptured mouse look can be hinted until used. Low-priority help yields during combat.
 
 ### Map
 
-The compact upper-right map shows discovered nearby geometry, relevant visible threats, heading and aim without a quest arrow; orientation follows camera-relative movement. Its upper-left, and the full map's upper-left, show the Tank's current **English region name** from the world table, including while inspecting another floor.
+The compact upper-right minimap stays intentionally minimalist: it shows discovered current-floor geometry, nearby visible threats, Repair Hives, heading and aim without a quest arrow, gate-type icons or circuit traces; orientation follows camera-relative movement. Its upper-left, and the full map's upper-left, show the Tank's current **English region name** from the world table, including while inspecting another floor.
 
-Full map pauses play. Reveal nearby exits without complete unknown routes. Floors are separate real layers; full-brightness player arrow belongs only on the actual floor, with the selector identifying that floor while another is viewed. Known lifts permit inspecting the other known landing, not unknown floors. Gates show open/closed only, never required ability. Receivers, circuits, encountered main modules and Hives use familiar pictograms with graphical legend. Keep the restrained HUD language, without prose room-name explanations or numeric floor labels compensating for unclear architecture.
+Full map pauses play and follows a strict **wordless, sight-verified** rule:
+- Reveal discovered terrain and nearby exits without spoiling unknown routes or hidden items. Locks, lifts, switches, receivers and main modules appear on the full map **only after the player has actually seen or approached them**.
+- Seen unopened gates use the world's own material colour and minimal icon language—**orange** (Phoenix barrier), **blue** (Magnetic lock), **dark red** (thermal barrier), **teal ripples** (water boundary), **yellow top tray** (Mortar target) and **prism** (Laser receiver)—disappearing or dimming once opened.
+- Discovered lifts show shaft markers and highlight their corresponding known landing on the connected floor when inspected; unknown floors remain hidden.
+- Triggered remote circuits draw thin dashed links between source and destination (**yellow** while travelling, **green** once latched) and briefly pulse the destination upon activation.
+- Floors are separate real layers navigated via a **true-height vertical elevation profile bar** (rather than uniform unlabelled dashes): each band shows its regional colour strip, the Tank's current-floor marker, and minimal pips indicating floors containing a Repair Hive or seen unopened gates. Full-brightness player arrow belongs only on the actual floor. Keep the restrained wordless HUD language, with no prose room names or numeric metre labels.
 
 ## 11. Experience criteria
 
-Evaluate ordinary play from the default driving camera, using the starting hull as well as upgrades. Traversability alone is insufficient; exits, actions and consequences must be discoverable without coordinates or instructions.
+Evaluate ordinary play from the default driving camera and First-Person Aim, using the starting hull as well as upgrades. Traversability alone is insufficient; exits, actions and consequences must be discoverable without coordinates or instructions.
 
 - Every legal middle acquisition order supports its first use and escape; surrounding geometry preserves each required boundary and all five Boss commitments.
 - First understanding is safe; later situations change position, timing or tactics. Each ability develops before the next major reward/Boss, including Mortar-first and Mortar-last routes.
-- Every major room has a purpose and readable consequence. Quiet rooms offer observation or meaning; repeated room loops, equivalent parallel routes and empty ability halls do not qualify as variety.
-- Returns meet the world pacing targets with ordinary waiting included. Repair safety, completed finite challenges and permanent openings survive their specified reset conditions.
+- Every major room has a purpose, authentic industrial depth and readable consequence. Quiet rooms offer observation or meaning; long empty connector tubes (> 40 units), contrived bypass corridors, repeated narrow-corridor pairs and empty ability halls do not qualify as variety.
+- Returns meet the world pacing targets with ordinary waiting included. Repair safety, automatic Hive anchor registration, completed finite challenges and permanent openings survive their specified reset conditions.
 - Interrupted machinery, missed departures, release followed by death and pickup followed by reload never strand the Tank. Shortcuts preserve ability boundaries.
-- Tank support, immediate threat, a usable response and essential optical paths stay readable from the driving position. Regions remain distinguishable by spatial form without name, map, music or palette.
+- Tank support, immediate threat, Coolant Gear recovery, a usable response and essential optical paths stay readable from the driving and First-Person Aim views. Regions remain distinguishable by spatial form without name, map, music or palette, while the sight-verified full map makes multi-floor backtracking clear without words.
 - Rewards are dispersed by actual exploration stage, remain identifiable in the HUD and do not buy remoteness with empty return corridors.
 - The last ability changes exploration before Keeper, whose voluntary aftermath and continuation preserve actual player progress.
 
-Establish these relationships in simple playable spaces before fixing decoration and dimensions. More props, enemies or floor area cannot compensate for an unclear action. Additional abilities, currencies, mandatory optional-upgrade collection, alternate endings and new control schemes remain outside scope.
+Establish these relationships in simple playable spaces before fixing decoration and dimensions. More props, enemies or floor area cannot compensate for an unclear action. Additional abilities, currencies, consumable inventories, mandatory optional-upgrade collection, alternate endings and new control schemes remain outside scope.
