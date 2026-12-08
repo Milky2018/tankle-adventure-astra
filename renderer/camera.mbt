@@ -15,6 +15,7 @@ pub(all) struct View {
   priv projectiles : Projectiles
   priv lighting : CityLights
   priv room_visibility : RoomVisibility
+  priv warm : WarmQueue
   priv mut release_delay : Double
   priv mut previous_orbit : (@sim.Vec3, @sim.Vec3)?
   priv mut boom_length : Double
@@ -63,6 +64,7 @@ pub fn View::new(scene : @core.Object3D, game : @sim.Game) -> View {
     }
   })
   let renderer = @host.create_renderer()
+  renderer.debug.check_shader_errors = false
   renderer.set_pixel_ratio(@host.pixel_ratio())
   renderer.shadow_map.enabled = true
   renderer.shadow_map.type_ = @core.PCFShadowMap
@@ -122,6 +124,7 @@ pub fn View::new(scene : @core.Object3D, game : @sim.Game) -> View {
       scene,
       enabled=@host.query("portals") != "off",
     ),
+    warm: WarmQueue::new(scene, vector(game.player.position())),
     projectiles: Projectiles::new(),
     enemies,
     ending: @core.PerspectiveCamera::new(fov=55, aspect=1, near=0.15, far=530),

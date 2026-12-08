@@ -1,6 +1,7 @@
 ///|
 struct Sound {
   mut audio : @host.Audio?
+  mut unlocked : Bool
   mut laser_at : Double
   mut magnet_at : Double
   mut engine_at : Double
@@ -13,6 +14,7 @@ struct Sound {
 fn Sound::new() -> Sound {
   {
     audio: None,
+    unlocked: false,
     laser_at: -1,
     magnet_at: -1,
     engine_at: -1,
@@ -23,7 +25,18 @@ fn Sound::new() -> Sound {
 }
 
 ///|
+/// Pre-builds the AudioContext graph and noise buffer during startup so the
+/// first mouse/keyboard gesture only resumes the context instead of blocking
+/// the frame for 100+ ms.
+fn Sound::prepare(self : Sound, volume : Double) -> Unit {
+  if self.audio is None {
+    self.audio = Some(@host.create_audio(volume))
+  }
+}
+
+///|
 fn Sound::start(self : Sound, volume : Double) -> Unit {
+  self.unlocked = true
   match self.audio {
     None => self.audio = Some(@host.create_audio(volume))
     Some(audio) => @host.audio_resume(audio)
@@ -37,7 +50,9 @@ fn Sound::play(
   pan~ : Double = 0,
   gain~ : Double = 1,
 ) -> Unit {
-  if self.audio is Some(audio) && sound_layers.get(id) is Some(layers) {
+  if self.unlocked &&
+    self.audio is Some(audio) &&
+    sound_layers.get(id) is Some(layers) {
     for layer in layers {
       audio.play_voice(layer, gain~, pan~)
     }
@@ -52,7 +67,7 @@ fn Sound::update(
   paused : Bool,
   moving : Bool,
 ) -> Unit {
-  guard self.audio is Some(audio) else { return }
+  guard self.unlocked && self.audio is Some(audio) else { return }
   @host.audio_volume(audio, settings.volume)
   let p = game.player
   let track = match game.active_arena() {

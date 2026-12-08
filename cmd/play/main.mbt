@@ -17,6 +17,7 @@ struct Session {
   mut redraw : Bool
   mut rendered : Bool
   mut saved_at : Double
+  mut turn_cooldown : Double
 }
 
 ///|
@@ -102,6 +103,19 @@ fn Session::advance(self : Session, milliseconds : Double) -> Unit {
   if !self.rendered {
     self.rendered = true
     @host.ready()
+  } else if self.menu_open {
+    self.view.warm_step(3)
+  } else if !self.map_open && !self.paused {
+    if self.turn_cooldown > 0 {
+      self.turn_cooldown = Double::max(0, self.turn_cooldown - dt)
+    } else if !self.looking &&
+      !self.held(Fire) &&
+      !self.held(Forward) &&
+      !self.held(Backward) &&
+      !self.held(Left) &&
+      !self.held(Right) {
+      self.view.warm_step(1)
+    }
   }
   @host.frame(fn(time) { self.advance(time) })
 }
@@ -138,9 +152,11 @@ async fn main {
       looking: false,
       map_open: false,
       saved_at: 0,
+      turn_cooldown: 0,
       rendered: false,
       redraw: true,
     }
+    session.sound.prepare(settings.volume)
     @host.on_key(fn(key, down, repeat) { session.input(key, down, repeat) })
     @host.on_button(fn(button, down) {
       session.input("Mouse\{button}", down, false)
@@ -155,6 +171,7 @@ async fn main {
       if (session.looking || @host.pointer_locked()) &&
         !session.paused &&
         !session.map_open {
+        session.turn_cooldown = 0.35
         session.view.turn(dx, dy)
       }
     })

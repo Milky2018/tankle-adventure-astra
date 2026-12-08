@@ -186,8 +186,12 @@ fn View::install_mirrors(self : View, mirrors : Array[@sim.Mirror]) -> Unit {
 ///|
 /// Screen and linear reflection targets use different material programs.
 pub fn View::prepare(self : View, ready : () -> Unit) -> Unit {
+  self.lighting.update(point(self.root.position), self.scene)
   fn screen() {
-    self.renderer.compile_async(self.scene, self.third, _ => ready())
+    self.renderer.compile_async(self.scene, self.third, _ => {
+      self.warm_surroundings()
+      ready()
+    })
   }
   if self.mirrors.get(0) is Some(first) {
     let previous = self.renderer.get_render_target()

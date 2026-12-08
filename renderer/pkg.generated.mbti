@@ -50,6 +50,7 @@ pub fn View::set_render_distance(Self, Double) -> Unit
 pub fn View::turn(Self, Double, Double) -> Unit
 pub fn View::update_ending(Self, @simulation.Game) -> Unit
 pub fn View::update_machinery(Self, @simulation.Game, Double) -> Unit
+pub fn View::warm_step(Self, Int32) -> Unit
 pub fn View::weapon_origin(Self) -> @simulation.Vec3
 
 // Type aliases
