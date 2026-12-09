@@ -494,7 +494,7 @@ pub fn viewport_rect(id : String) -> (Double, Double, Double, Double) {
   let rect = element(id).get_bounding_client_rect()
   (
     rect.left.to_double(),
-    height().to_double() - rect.bottom.to_double(),
+    rect.top.to_double(),
     rect.width.to_double(),
     rect.height.to_double(),
   )

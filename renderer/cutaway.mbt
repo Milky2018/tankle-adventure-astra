@@ -311,10 +311,7 @@ impl @tsl.NodeMaterialClass for CityMaterialClass with fn setup_lighting(
         @tsl.smoothstep(0.08, 0.26, v_color.b().sub(v_color.g())),
       )
       let pigment = @tsl.max(v_color.r(), @tsl.max(v_color.g(), v_color.b()))
-      let base_diffuse = match material.color {
-        Some(c) => @tsl.uniform(c)
-        None => @tsl.vec3(1.0)
-      }
+      let base_diffuse = @tsl.material_reference("color", "color")
       outgoing.sub_assign(@tsl.emissive.mul(pigment.one_minus().mul(0.58)))
       outgoing.add_assign(
         @tsl.diffuse_color
@@ -591,7 +588,14 @@ fn Cutaway::apply(
     reflection,
     hull_fill,
   }
-  let key = "tsl-cutaway-\{@debug.to_string(effect)}"
+  // A compiled node graph retains the textures, UV transforms and probe
+  // constants captured above. Only graphs with shared inputs can share a key.
+  let key = if probe ||
+    finish is Some(Paving | Apron | Masonry | Ironwork | SignalDeck) {
+    "tsl-cutaway-material-\{material.uuid}"
+  } else {
+    "tsl-cutaway-\{@debug.to_string(effect)}"
+  }
   material.custom_program_cache_key = Some(() => key)
 }
 

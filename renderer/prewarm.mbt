@@ -107,8 +107,7 @@ fn View::warm_surroundings(self : View) -> Unit {
     camera.look_at(look)
     camera.update_matrix_world(force=true)
     self.lighting.set_shadow_auto_update(pass == 0) |> ignore
-    self.renderer.render(self.scene, camera)
-    self.room_visibility.restore()
+    self.render_city(camera, Screen)
   }
 
   self.scene.remove(projectile_warm) |> ignore

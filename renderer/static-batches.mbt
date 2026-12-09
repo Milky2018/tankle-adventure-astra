@@ -1,4 +1,31 @@
 ///|
+/// Packed meshes can reference the same initial index texture. Each batch
+/// rewrites those indices for its own camera-visible draws.
+fn separate_batch_draw_list(
+  node : @core.Object3D,
+  sources : Set[String],
+) -> Unit {
+  guard node.kind is Mesh({ kind: BatchedMesh(batch), .. }) &&
+    batch._indirect_texture is Some(texture) &&
+    texture.image() is DataImage({ data: Some(ids), width, height, .. }) else {
+    return
+  }
+  if sources.contains(texture.source.uuid) {
+    let owned = @core.DataTexture::new(
+      data=ids.clone(),
+      width~,
+      height~,
+      format=texture.format,
+      type_=texture.type_,
+    )
+    owned.set_needs_update(true)
+    batch._indirect_texture = Some(owned)
+  } else {
+    sources.insert(texture.source.uuid)
+  }
+}
+
+///|
 /// The packed city never changes the placements inside a scenery batch.
 /// Cache their bounds once and reuse the draw list storage for each camera.
 fn install_static_batch(
@@ -95,6 +122,7 @@ fn install_static_batch(
     |> ignore
     frustum.set_from_projection_matrix(
       matrix,
+      coordinate_system=camera.as_camera().coordinate_system,
       reversed_depth=camera.reversed_depth(),
     )
     |> ignore

@@ -1,4 +1,11 @@
 ///|
+priv enum CityPass {
+  Auxiliary
+  Screen
+  Reflection(@core.Object3D)
+}
+
+///|
 pub(all) struct View {
   priv nodes : Map[String, @core.Object3D]
   priv belts : Array[BeltVisual]
@@ -14,6 +21,7 @@ pub(all) struct View {
   priv enemies : Array[EnemyVisual]
   priv projectiles : Projectiles
   priv lighting : CityLights
+  priv mut pass : CityPass
   priv room_visibility : RoomVisibility
   priv warm : WarmQueue
   priv mut release_delay : Double
@@ -45,7 +53,9 @@ pub fn View::new(scene : @core.Object3D, game : @sim.Game) -> View {
   scene.update_matrix_world(force=true)
   scene.matrix_auto_update = false
   let nodes : Map[String, @core.Object3D] = Map([])
+  let draw_lists : Set[String] = Set([])
   scene.traverse(fn(node) {
+    separate_batch_draw_list(node, draw_lists)
     let binding = scene_binding(node)
     // Static fittings inherit motion from their parent. Their local matrices
     // already contain the imported transform.
@@ -70,6 +80,12 @@ pub fn View::new(scene : @core.Object3D, game : @sim.Game) -> View {
   renderer.shadow_map.type_ = @core.PCFShadowMap
   renderer.tone_mapping = @core.NeutralToneMapping
   renderer.tone_mapping_exposure = 1.1
+  // Test the authored material for displacement before converting it to TSL.
+  // The visibility bins retain scene objects and their bounds across conversion.
+  let room_visibility = RoomVisibility::new(
+    scene,
+    enabled=@host.query("portals") != "off",
+  )
   upgrade_scene_materials(scene, renderer.library)
   let root = nodes.get("player/root").unwrap()
   let body = nodes.get("player/body").unwrap()
@@ -87,6 +103,7 @@ pub fn View::new(scene : @core.Object3D, game : @sim.Game) -> View {
     renderer,
     lighting,
     mirrors: [],
+    pass: Auxiliary,
     machinery: Machinery::new(nodes, game),
     feeds: feeds(scene),
     mortar_scope: MortarScope::new(),
@@ -121,10 +138,7 @@ pub fn View::new(scene : @core.Object3D, game : @sim.Game) -> View {
       currents=game.currents,
       player=player_visual,
     ),
-    room_visibility: RoomVisibility::new(
-      scene,
-      enabled=@host.query("portals") != "off",
-    ),
+    room_visibility,
     warm: WarmQueue::new(scene, vector(game.player.position())),
     projectiles: Projectiles::new(),
     enemies,
@@ -138,8 +152,12 @@ pub fn View::new(scene : @core.Object3D, game : @sim.Game) -> View {
   let before = scene.as_scene().on_before_render
   scene.as_scene().on_before_render = fn(renderer, root, camera, target) {
     before(renderer, root, camera, target)
-    if target is None && !view.film && camera.id == view.third.id {
-      view.room_visibility.apply(camera, view.cutaway)
+    match view.pass {
+      Screen if !view.film && camera.id == view.third.id =>
+        view.room_visibility.apply(camera, view.cutaway)
+      Reflection(eye) if camera.id == eye.id =>
+        view.room_visibility.apply(camera, view.cutaway, reflected=true)
+      _ => ()
     }
   }
   scene.traverse(node => {
@@ -298,9 +316,22 @@ pub fn View::draw(
   self.cutaway.enabled.set(if blocked { 1 } else { 0 })
   self.schedule_mirrors(camera, player.weapon == @sim.Laser && !self.film)
   self.refresh_mirrors(camera)
+  self.render_city(camera, Screen)
+  self.draw_mortar_scope(player)
+}
+
+///|
+/// Tone mapping may bind an intermediate target even for the player's screen.
+/// Scope visibility changes to the camera that requested the city draw.
+fn View::render_city(
+  self : View,
+  camera : @core.Object3D,
+  pass : CityPass,
+) -> Unit {
+  self.pass = pass
   self.renderer.render(self.scene, camera)
   self.room_visibility.restore()
-  self.draw_mortar_scope(player)
+  self.pass = Auxiliary
 }
 
 ///|

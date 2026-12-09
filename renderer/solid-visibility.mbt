@@ -57,6 +57,8 @@ fn RoomVisibility::occlusion_buffer(
       camera.projection_matrix(),
       camera.matrix_world_inverse(),
     ),
+    coordinate_system=camera.as_camera().coordinate_system,
+    reversed_depth=camera.reversed_depth(),
   )
   let buffer = OcclusionBuffer::new(camera)
   let safe = @m3.Box3::new(

@@ -194,12 +194,20 @@ async fn main {
       [p.x, p.z]
     })
     @host.diagnostics(() => game.snapshot(), () => view.yaw)
-    view.prepare(() => {
-      @host.frame(fn(time) {
-        session.previous = time
-        session.advance(time)
-      })
-    })
+    view.prepare(
+      () => {
+        @host.frame(fn(time) {
+          session.previous = time
+          session.advance(time)
+        })
+      },
+      on_error=msg => {
+        @host.text(
+          "startup-message",
+          "Could not start graphics. Enable hardware acceleration and reload. (\{msg})",
+        )
+      },
+    )
     @host.mark("view-created")
   } catch {
     err => @host.text("startup-message", err.to_string())

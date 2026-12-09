@@ -81,6 +81,7 @@ fn mirror_sign(x : Double) -> Double {
 /// Render scheduled mirror reflections before the main screen pass so WebGPU
 /// never opens a nested render pass inside an active draw encoder.
 fn View::refresh_mirrors(self : View, camera : @core.Object3D) -> Unit {
+  guard self.mirrors.any(m => m.refresh) else { return }
   let reflector_pos = @m3.Vector3::new(0, 0, 0)
   let camera_pos = @m3.Vector3::new(0, 0, 0)
   let rotation = @m3.Matrix4::new()
@@ -188,17 +189,9 @@ fn View::refresh_mirrors(self : View, camera : @core.Object3D) -> Unit {
     self.cutaway.enabled.set(0)
     let saved_matrices = self.scene.matrix_world_auto_update
     self.scene.matrix_world_auto_update = false
-    let hooks = self.scene.as_scene()
-    let before = hooks.on_before_render
-    hooks.on_before_render = fn(r, root, reflected, target) {
-      before(r, root, reflected, target)
-      self.room_visibility.apply(reflected, self.cutaway, reflected=true)
-    }
     self.renderer.set_render_target(Some(m.target))
     self.renderer.auto_clear = true
-    self.renderer.render(self.scene, virtual_camera)
-    self.room_visibility.restore()
-    hooks.on_before_render = before
+    self.render_city(virtual_camera, Reflection(virtual_camera))
     self.scene.matrix_world_auto_update = saved_matrices
     self.cutaway.enabled.set(saved_aperture)
     self.lighting.set_shadow_auto_update(saved_shadows) |> ignore
@@ -241,13 +234,17 @@ fn View::install_mirrors(self : View, mirrors : Array[@sim.Mirror]) -> Unit {
     nm.color_node = Some(
       @tsl.fn_(fn(_, _) {
         let proj_uv = v_uv.xy().div(@tsl.max(v_uv.w(), 0.0001))
-        let reflected = @tsl.texture(target.texture(), uv_node=proj_uv)
+        let uv = @tsl.vec2_of([proj_uv.x(), proj_uv.y().one_minus()])
+        let reflected = @tsl.texture(target.texture(), uv_node=uv)
           .set_update_matrix(false)
           .rgb()
         Some(reflected.mul(@tsl.color(@m3.Color::from_hex(0xbcbcbc))))
       }).call([]),
     )
-    mirror_material.custom_program_cache_key = Some(() => "tsl-planar-mirror")
+    // A builder state owns this pane's render target and projective matrix.
+    mirror_material.custom_program_cache_key = Some(() => {
+      "tsl-planar-mirror-\{mirror.id}"
+    })
     let face = @core.Mesh::new(geometry=glass, material=Single(mirror_material))
     face.name = surface.name
     // The authored node stays in the room visibility bins and holds the pick surface.
@@ -279,9 +276,7 @@ fn View::install_mirrors(self : View, mirrors : Array[@sim.Mirror]) -> Unit {
     }
     self.mirrors.push(refresh)
     face.on_before_render = fn(_, _, camera, _, _, _) {
-      if camera.id == self.camera().id &&
-        self.renderer.get_render_target() is None &&
-        self.renderer._current_render_context is Some({ camera: Some(_), .. }) {
+      if self.pass is Screen && camera.id == self.camera().id {
         refresh.seen = !self.renderer.is_occluded(face)
       }
     }
@@ -291,7 +286,11 @@ fn View::install_mirrors(self : View, mirrors : Array[@sim.Mirror]) -> Unit {
 ///|
 /// Initialize the WebGPU backend (or WebGL2 fallback), precompile reflection
 /// and screen pipelines, and pre-warm surrounding GPU resources.
-pub fn View::prepare(self : View, ready : () -> Unit) -> Unit {
+pub fn View::prepare(
+  self : View,
+  ready : () -> Unit,
+  on_error~ : (String) -> Unit,
+) -> Unit {
   self.lighting.update(point(self.root.position), self.scene)
   fn screen() {
     self.renderer.compile_async(self.scene, self.third, on_done=() => {
@@ -314,7 +313,7 @@ pub fn View::prepare(self : View, ready : () -> Unit) -> Unit {
   self.renderer.init(on_done=fn(error) {
     match error {
       None => compile()
-      Some(msg) => abort("WebGPURenderer init failed: \{msg}")
+      Some(msg) => on_error(msg)
     }
   })
 }
