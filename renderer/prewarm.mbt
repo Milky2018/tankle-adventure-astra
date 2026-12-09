@@ -48,11 +48,11 @@ fn View::warm_surroundings(self : View) -> Unit {
   let saved_pos = camera.position.clone()
   let saved_quat = camera.quaternion.clone()
   let saved_fov = perspective.fov
-  let saved_shadows = self.renderer.shadow_map.auto_update
+  let saved_shadows = self.lighting.set_shadow_auto_update(false)
   let saved_cutaway = self.cutaway.enabled.value
   let eye = self.root.position.clone().add(@m3.Vector3::new(0, 3.8, 0))
   self.cutaway.player.copy(self.root.position) |> ignore
-  self.cutaway.enabled.value = Number(0)
+  self.cutaway.enabled.set(0)
   // Temporarily mount projectile meshes in front of the warm-up camera so
   // first player/enemy shots never trigger synchronous shader compilation or
   // buffer uploads during gameplay.
@@ -106,7 +106,7 @@ fn View::warm_surroundings(self : View) -> Unit {
     )
     camera.look_at(look)
     camera.update_matrix_world(force=true)
-    self.renderer.shadow_map.auto_update = pass == 0
+    self.lighting.set_shadow_auto_update(pass == 0) |> ignore
     self.renderer.render(self.scene, camera)
     self.room_visibility.restore()
   }
@@ -119,8 +119,8 @@ fn View::warm_surroundings(self : View) -> Unit {
     @host.width().to_double(),
     @host.height().to_double(),
   )
-  self.renderer.shadow_map.auto_update = saved_shadows
-  self.cutaway.enabled.value = saved_cutaway
+  self.lighting.set_shadow_auto_update(saved_shadows) |> ignore
+  self.cutaway.enabled.set(saved_cutaway)
   perspective.fov = saved_fov
   camera.update_projection_matrix()
   camera.position.copy(saved_pos) |> ignore
@@ -132,6 +132,9 @@ fn View::warm_surroundings(self : View) -> Unit {
 /// Incrementally uploads remaining distant city textures across idle/gameplay
 /// frames so entering new districts later also avoids texture upload spikes.
 pub fn View::warm_step(self : View, max_textures : Int32) -> Unit {
+  if !self.renderer.initialized() {
+    return
+  }
   let queue = self.warm
   let total = queue.textures.length()
   if queue.cursor >= total || max_textures <= 0 {

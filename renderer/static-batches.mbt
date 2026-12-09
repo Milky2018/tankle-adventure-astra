@@ -30,6 +30,10 @@ fn install_static_batch(
   } else {
     cut.distance
   }
+  // Static batches maintain their own occlusion- and distance-culled draw lists.
+  batch.per_object_frustum_culled = false
+  batch.sort_objects = false
+  batch._visibility_changed = false
   let draws = []
   let blocks : Map[(Int32, Int32, Int32), @m3.Box3] = Map([])
   let center = @m3.Vector3::new(0, 0, 0)
@@ -64,7 +68,23 @@ fn install_static_batch(
       )
     }
   }
+  // Group identical geometry ranges together so WebGPU merged draws collapse
+  // repeated instances into single instanced drawIndexed calls.
+  draws.sort_by(fn(a, b) {
+    let cmp_start = a.3.compare(b.3)
+    if cmp_start != 0 {
+      return cmp_start
+    }
+    let cmp_count = a.4.compare(b.4)
+    if cmp_count != 0 {
+      return cmp_count
+    }
+    a.0.compare(b.0)
+  })
   let frustum = @m3.Frustum::new()
+  let merged_starts = batch._merged_draw_starts
+  let merged_counts = batch._merged_draw_counts
+  let merged_instances = batch._merged_draw_instance_counts
   fn prepare(camera : @core.Object3D, color : Bool) {
     matrix
     .multiply_matrices(
@@ -79,13 +99,12 @@ fn install_static_batch(
     )
     |> ignore
     let mut n = 0
+    let mut merged = 0
     let mut changed = false
     let stable = color && node.matrix_world.equals(original)
-    let range = match distance.value {
-      Number(d) => d
-      _ => 1.0 / 0.0
-    }
-    for (id, bounds, box, start, count) in draws {
+    let range = distance.value
+    for entry in draws {
+      let (id, bounds, box, start, count) = entry
       if frustum.intersects_sphere(bounds) {
         if stable &&
           (
@@ -103,10 +122,21 @@ fn install_static_batch(
           batch._multi_draw_counts[n] = count
           changed = true
         }
+        if merged > 0 &&
+          merged_starts.get(merged - 1) == start &&
+          merged_counts.get(merged - 1) == count {
+          merged_instances[merged - 1] = merged_instances.get(merged - 1) + 1.0
+        } else {
+          merged_starts[merged] = start
+          merged_counts[merged] = count
+          merged_instances[merged] = 1.0
+          merged += 1
+        }
         n += 1
       }
     }
     batch._multi_draw_count = n
+    batch._merged_draw_count = merged
     batch._multi_draw_bytes_per_element = bytes
     if changed {
       texture.set_needs_update(true)
@@ -118,7 +148,9 @@ fn install_static_batch(
     last: 0,
   })
   |> ignore
-  node.on_before_render = (_, _, camera, _, _, _) => prepare(camera, true)
+  node.on_before_render = (_, scene, camera, _, _, _) => {
+    prepare(camera, scene.as_scene().override_material is None)
+  }
   node.on_before_shadow = (_, _, _, camera, _, _, _) => prepare(camera, false)
 }
 

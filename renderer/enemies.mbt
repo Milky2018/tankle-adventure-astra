@@ -293,8 +293,7 @@ fn View::update_enemies(self : View, game : @sim.Game, dt : Double) -> Unit {
     }
     if v.radiator is Some(radiator) && radiator.kind is Mesh(mesh) {
       for material in mesh_materials(mesh.material) {
-        if material.material_type is MeshBasicMaterial &&
-          material.color is Some(basic) {
+        if material.is_mesh_basic_material() && material.color is Some(basic) {
           basic.set_hex(
             if !alive {
               0x302d29

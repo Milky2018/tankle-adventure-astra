@@ -20,7 +20,7 @@ priv struct FireParticle {
 ///|
 priv struct Effects {
   jets : EffectBatch
-  jet_time : @core.Uniform
+  jet_time : FloatUniform
   strokes : EffectBatch
   light : EffectBatch
   dust : EffectBatch
@@ -38,11 +38,11 @@ fn Effects::new(scene : @core.Object3D) -> Effects {
       segments=12,
     )
   }
-  let iron = @core.MeshStandardMaterial::new()
+  let iron = @tsl.MeshStandardNodeMaterial::new()
   iron.roughness = Some(0.68)
   iron.metalness = Some(0.28)
   iron.flat_shading = Some(true)
-  let jet_time = @core.Uniform::new(Number(0))
+  let jet_time = FloatUniform::new(0)
   {
     jet_time,
     jets: EffectBatch::new(

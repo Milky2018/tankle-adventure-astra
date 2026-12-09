@@ -13,7 +13,7 @@ readme = "README.md"
 description = "MoonBit JavaScript edition of Tankle Adventure — Astra"
 
 import {
-  "moonbit-community/three@0.1.1",
+  "moonbit-community/three@0.2.0",
   "moonbitlang/x@0.5.8",
   "tiye/dom-ffi@0.5.1",
 }

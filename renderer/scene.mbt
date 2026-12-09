@@ -45,10 +45,58 @@ fn mesh_materials(slot : @core.MaterialSlot) -> Array[@core.Material] {
 }
 
 ///|
+priv struct FloatUniform {
+  node : @tsl.Node
+  mut value : Double
+}
+
+///|
+fn FloatUniform::new(initial : Double) -> FloatUniform {
+  { node: @tsl.uniform(initial), value: initial, }
+}
+
+///|
+fn FloatUniform::set(self : FloatUniform, value : Double) -> Unit {
+  self.value = value
+  @tsl.InputNode::set_value(self.node, Number(value))
+}
+
+///|
 fn basic_material(color : Int32) -> @core.Material {
-  let material = @core.MeshBasicMaterial::new()
+  let material = @tsl.MeshBasicNodeMaterial::new()
   material.color = Some(@m3.Color::from_hex(color))
   material
+}
+
+///|
+/// Convert imported core materials into their node-material equivalents up front
+/// so every subsystem shares the same node material instances and TSL hooks.
+fn upgrade_scene_materials(
+  scene : @core.Object3D,
+  library : @tsl.NodeLibrary,
+) -> Unit {
+  let converted : Map[String, @core.Material] = Map([])
+  fn upgrade(material : @core.Material) -> @core.Material {
+    if material.is_node_material() {
+      return material
+    }
+    match converted.get(material.uuid) {
+      Some(existing) => existing
+      None => {
+        let next = library.from_material(material).unwrap_or(material)
+        converted[material.uuid] = next
+        next
+      }
+    }
+  }
+  scene.traverse(fn(node) {
+    if node.kind is Mesh(mesh) {
+      mesh.material = match mesh.material {
+        Single(material) => Single(upgrade(material))
+        Multiple(items) => Multiple(items.map(upgrade))
+      }
+    }
+  })
 }
 
 ///|

@@ -17,7 +17,7 @@ priv struct PlayerVisual {
   wheels : Array[@core.Object3D]
   radiator : @core.Object3D?
   exhaust : @core.Object3D?
-  fill_strength : @core.Uniform
+  fill_strength : FloatUniform
   materials : Array[HullColor]
   mut speed : Double
   mut pitch : Double
@@ -25,17 +25,25 @@ priv struct PlayerVisual {
 }
 
 ///|
-// Work in view space so turning the camera still reveals the turret profile.
-// Limit the fill by the light already reaching the paint. Unlit lenses keep
-// their authored colour and the underside receives no fill.
-let hull_fill_fragment : String =
-  #| float facing = max(dot(normal, vec3(-0.54, 0.64, 0.55)), 0.0);
-  #| const vec3 luma = vec3(0.2126, 0.7152, 0.0722);
-  #| float paint = max(dot(diffuseColor.rgb, luma), 0.001);
-  #| float exposure = dot(outgoingLight, luma) / paint;
-  #| float shadow = 1.0 - smoothstep(0.18, 0.95, exposure);
-  #| outgoingLight += diffuseColor.rgb * vec3(0.90, 0.96, 1.0) * (0.32 * facing * shadow * hullFill);
-  #| #include <opaque_fragment>
+/// Work in view space so turning the camera still reveals the turret profile.
+/// Limit the fill by the light already reaching the paint. Unlit lenses keep
+/// their authored colour and the underside receives no fill.
+fn apply_hull_fill(outgoing : @tsl.Node, fill_strength : @tsl.Node) -> Unit {
+  let facing = @tsl.max(
+    @tsl.dot(@tsl.normal_view, @tsl.vec3_of([-0.54, 0.64, 0.55])),
+    0.0,
+  )
+  let luma = @tsl.vec3_of([0.2126, 0.7152, 0.0722])
+  let paint = @tsl.max(@tsl.dot(@tsl.diffuse_color.rgb(), luma), 0.001)
+  let exposure = @tsl.dot(outgoing, luma).div(paint)
+  let shadow = @tsl.smoothstep(0.18, 0.95, exposure).one_minus()
+  outgoing.add_assign(
+    @tsl.diffuse_color
+    .rgb()
+    .mul(@tsl.vec3_of([0.90, 0.96, 1.0]))
+    .mul(facing.mul(shadow).mul(fill_strength).mul(0.32)),
+  )
+}
 
 ///|
 fn PlayerVisual::new(nodes : Map[String, @core.Object3D]) -> PlayerVisual {
@@ -76,7 +84,7 @@ fn PlayerVisual::new(nodes : Map[String, @core.Object3D]) -> PlayerVisual {
     wheels,
     radiator: nodes.get("player/radiator"),
     exhaust: nodes.get("phoenix-exhaust"),
-    fill_strength: @core.Uniform::new(Number(1)),
+    fill_strength: FloatUniform::new(1),
     materials,
     speed: 0,
     pitch: 0,
@@ -112,7 +120,7 @@ fn View::update_player(self : View, game : @sim.Game, dt : Double) -> Unit {
     v.pitch = 0
   }
   v.position = p.position()
-  self.cutaway.wake_speed.value = Number(if p.afloat { v.speed } else { 0 })
+  self.cutaway.wake_speed.set(if p.afloat { v.speed } else { 0 })
   for (current, velocity) in self.cutaway.currents {
     let flow = current.flow(game.progress)
     velocity.set(flow.x, flow.z, current.y) |> ignore
@@ -180,7 +188,7 @@ fn View::update_player(self : View, game : @sim.Game, dt : Double) -> Unit {
   } else {
     0.0
   }
-  v.fill_strength.value = Number(
+  v.fill_strength.set(
     if p.hp <= 0 || p.ending_time > 0 || p.red_contact() {
       0
     } else {

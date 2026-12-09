@@ -18,7 +18,7 @@ priv struct CityLights {
   lights : Array[@core.Object3D]
   previous : @m3.Vector3
   basin : @core.Texture
-  exposure : @core.Uniform
+  exposure : FloatUniform
   cloud_tint : @m3.Color
   sunset_tint : @m3.Color
   mut roof : Double
@@ -63,7 +63,7 @@ fn CityLights::new(nodes : Map[String, @core.Object3D]) -> CityLights {
       lights.push(light)
     }
   }
-  let exposure = @core.Uniform::new(Number(0))
+  let exposure = FloatUniform::new(0)
   let sky = nodes.get("city/sky")
   let basin = @loaders.TextureLoader::new().load("art/signal-basin.jpg")
   basin.color_space = @m3.SRGBColorSpace
@@ -98,7 +98,7 @@ fn CityLights::update(
   let roof = signal_exposure(p)
   if self.depth != depth || self.roof != roof {
     self.roof = roof
-    self.exposure.value = Number(roof)
+    self.exposure.set(roof)
     self.depth = depth
     if self.ambient is Some(n) {
       n.as_light().intensity = 0.62 - 0.12 * depth - 0.19 * roof
@@ -193,5 +193,19 @@ fn CityLights::update(
     } else {
       n.as_light().intensity = 0
     }
+  }
+}
+
+///|
+fn CityLights::set_shadow_auto_update(
+  self : CityLights,
+  enabled : Bool,
+) -> Bool {
+  if self.key is Some(key) && key.as_light().shadow is Some(shadow) {
+    let previous = shadow.auto_update
+    shadow.auto_update = enabled
+    previous
+  } else {
+    true
   }
 }

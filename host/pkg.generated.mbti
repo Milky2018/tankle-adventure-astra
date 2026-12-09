@@ -3,6 +3,7 @@ package "milky/tankle-astra/host"
 
 import {
   "moonbit-community/three/core",
+  "moonbit-community/three/nodes",
   "moonbit-community/three/renderers/webgl",
   "moonbitlang/core/debug",
   "moonbitlang/core/json",
@@ -30,7 +31,7 @@ pub fn close_dialog(String) -> Unit
 
 pub fn create_audio(Double) -> Audio
 
-pub fn create_renderer() -> @webgl.WebGLRenderer
+pub fn create_renderer() -> @nodes.Renderer
 
 pub fn diagnostics(() -> @json.Json, () -> Double) -> Unit
 

@@ -23,7 +23,7 @@ pub(all) struct View {
   priv progress : @sim.Progress
   priv cutaway : Cutaway
   scene : @core.Object3D
-  renderer : @webgl.WebGLRenderer
+  renderer : @tsl.Renderer
   ending : @core.Object3D
   mut film : Bool
   third : @core.Object3D
@@ -70,6 +70,7 @@ pub fn View::new(scene : @core.Object3D, game : @sim.Game) -> View {
   renderer.shadow_map.type_ = @core.PCFShadowMap
   renderer.tone_mapping = @core.NeutralToneMapping
   renderer.tone_mapping_exposure = 1.1
+  upgrade_scene_materials(scene, renderer.library)
   let root = nodes.get("player/root").unwrap()
   let body = nodes.get("player/body").unwrap()
   let turret = nodes.get("player/turret").unwrap()
@@ -188,9 +189,7 @@ pub fn View::position_player(
   world : @sim.World,
   dt : Double,
 ) -> Unit {
-  if self.cutaway.water_time.value is Number(elapsed) {
-    self.cutaway.water_time.value = Number(elapsed + dt)
-  }
+  self.cutaway.water_time.set(self.cutaway.water_time.value + dt)
   self.ground_pose(player, world, dt)
   self.body.rotation.set(0, player.heading, 0) |> ignore
   self.root.update_matrix_world(force=true)
@@ -296,8 +295,9 @@ pub fn View::draw(
       world,
       self.progress,
     )
-  self.cutaway.enabled.value = Number(if blocked { 1 } else { 0 })
+  self.cutaway.enabled.set(if blocked { 1 } else { 0 })
   self.schedule_mirrors(camera, player.weapon == @sim.Laser && !self.film)
+  self.refresh_mirrors(camera)
   self.renderer.render(self.scene, camera)
   self.room_visibility.restore()
   self.draw_mortar_scope(player)
@@ -314,10 +314,10 @@ pub fn View::project(self : View, position : @sim.Vec3) -> @sim.Vec2 {
 
 ///|
 pub fn View::set_render_distance(self : View, range : Double) -> Unit {
-  self.cutaway.distance.value = Number(range)
+  self.cutaway.distance.set(range)
   // Keep the roof and its supporting walls visible together beyond the equipment range.
   let exterior_range = range * 2
-  self.cutaway.exterior_distance.value = Number(exterior_range)
+  self.cutaway.exterior_distance.set(exterior_range)
   self.third.as_perspective_camera().far = exterior_range + 70
   self.ending.as_perspective_camera().far = exterior_range + 70
   self.third.update_projection_matrix()

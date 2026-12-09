@@ -73,7 +73,7 @@ priv struct RoomVisibility {
   faces : Array[OpaqueFace]
   rooms : Array[PortalRoom]
   bins : Array[SceneryBin]
-  mut hidden : Array[@core.Object3D]
+  hidden : Array[@core.Object3D]
   shadow_layers : Array[@core.Layers]
   projection : @m3.Matrix4
 }
@@ -325,10 +325,7 @@ fn RoomVisibility::apply_portals(
   .expand_by_scalar(2.45)
   |> ignore
   let clipped = @m3.Box3::new()
-  let range = match cut.distance.value {
-    Number(v) => v
-    _ => 0
-  }
+  let range = cut.distance.value
   for r in self.rooms {
     r.window = None
   }
@@ -443,40 +440,40 @@ fn RoomVisibility::apply(
   if self.bins.is_empty() || camera.layers.mask != 1 {
     return
   }
-  if cut.distance.value is Number(range) {
-    let buffer = self.occlusion_buffer(camera, cut, range, reflected~)
-    self.pass.val = Some(buffer)
-    let scratch = @m3.Box3::new()
-    for bin in self.bins {
-      let distance = if bin.exterior && cut.exterior_distance.value is Number(d) {
-        d
-      } else {
-        range
+  let range = cut.distance.value
+  let buffer = self.occlusion_buffer(camera, cut, range, reflected~)
+  self.pass.val = Some(buffer)
+  let scratch = @m3.Box3::new()
+  for bin in self.bins {
+    let distance = if bin.exterior {
+      cut.exterior_distance.value
+    } else {
+      range
+    }
+    let all = bin.bounds.distance_to_point(cut.player) > distance + 0.02 ||
+      buffer.hidden(bin.bounds)
+    for entry in bin.members {
+      let (node, original, bounds) = entry
+      if !node.visible || node.layers.mask != 1 {
+        continue
       }
-      let all = bin.bounds.distance_to_point(cut.player) > distance + 0.02 ||
-        buffer.hidden(bin.bounds)
-      for (node, original, bounds) in bin.members {
-        if !node.visible || node.layers.mask != 1 {
-          continue
-        }
-        let hidden = if node.matrix_world.equals(original) {
-          all ||
-          bounds.distance_to_point(cut.player) > distance + 0.02 ||
-          buffer.hidden(bounds)
-        } else if node.kind
-          is Mesh(
-            { kind: PlainMesh, geometry: { bounding_box: Some(box), .. }, .. },
-          ) {
-          scratch.copy(box).apply_matrix4(node.matrix_world) |> ignore
-          scratch.distance_to_point(cut.player) > distance + 0.02 ||
-          buffer.hidden(scratch)
-        } else {
-          false
-        }
-        if hidden {
-          node.layers.set(ShadowOnlyLayer)
-          self.hidden.push(node)
-        }
+      let hidden = if node.matrix_world.equals(original) {
+        all ||
+        bounds.distance_to_point(cut.player) > distance + 0.02 ||
+        buffer.hidden(bounds)
+      } else if node.kind
+        is Mesh(
+          { kind: PlainMesh, geometry: { bounding_box: Some(box), .. }, .. },
+        ) {
+        scratch.copy(box).apply_matrix4(node.matrix_world) |> ignore
+        scratch.distance_to_point(cut.player) > distance + 0.02 ||
+        buffer.hidden(scratch)
+      } else {
+        false
+      }
+      if hidden {
+        node.layers.set(ShadowOnlyLayer)
+        self.hidden.push(node)
       }
     }
   }

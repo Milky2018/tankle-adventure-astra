@@ -87,7 +87,7 @@ fn Effects::enemy_signals(self : Effects, game : @sim.Game) -> Unit {
       self.mark_shell(shot.target)
     }
   }
-  self.jet_time.value = Number(game.time)
+  self.jet_time.set(game.time)
   for beam in game.beams {
     self.weapon_stream(beam, game.time)
   }
@@ -136,56 +136,87 @@ fn Effects::weapon_stream(
 ///|
 /// A camera-facing slice of the burning jet. The local Z axis runs from the
 /// nozzle to the first obstruction. The side profile widens and breaks up downstream.
-fn heat_jet_material(time : @core.Uniform) -> @core.Material {
-  let m = @core.ShaderMaterial::new()
+fn heat_jet_material(time : FloatUniform) -> @core.Material {
+  let m = @tsl.NodeMaterial::new()
   m.transparent = true
   m.depth_write = false
   m.side = @core.DoubleSide
   m.force_single_pass = true
-  m.uniforms = Some({ "jetTime": time })
-  m.vertex_shader = Some(
-    (
-      #|uniform float jetTime;
-      #|varying vec2 flowUV;
-      #|varying float travel;
-      #|varying vec3 tint;
-      #|void main() {
-      #|  mat4 beam = modelViewMatrix * instanceMatrix;
-      #|  float t = uv.x;
-      #|  vec3 axis = beam[2].xyz;
-      #|  vec3 p = beam[3].xyz + axis*t;
-      #|  vec3 across = cross(normalize(axis), normalize(-p));
-      #|  across = length(across) > 0.001 ? normalize(across) : vec3(1.,0.,0.);
-      #|  travel = t * length(axis);
-      #|  float phase = travel*1.8 - jetTime*16.;
-      #|  float spread = (0.13 + 0.82*smoothstep(0.,0.68,t)) * length(beam[0].xyz);
-      #|  spread *= 1. + t*(0.18*sin(phase) + 0.12*sin(phase*1.71));
-      #|  float curl = t*(0.20*sin(phase*.64) + 0.08*sin(phase*1.12));
-      #|  flowUV = vec2(t, uv.y*2.-1.);
-      #|  tint = instanceColor;
-      #|  gl_Position = projectionMatrix * vec4(p + across * spread*(flowUV.y+curl),1.);
-      #|}
-    ),
-  )
-  m.fragment_shader = Some(
-    (
-      #|uniform float jetTime;
-      #|varying vec2 flowUV;
-      #|varying float travel;
-      #|varying vec3 tint;
-      #|void main() {
-      #|  float t = flowUV.x, y = flowUV.y;
-      #|  float wave = travel*2.1 - jetTime*17.;
-      #|  float eddy = sin(wave + y*6.0) * sin(wave*.57 - y*4.1);
-      #|  float rim = abs(y) + (0.08+0.25*t)*eddy;
-      #|  float gas = (1.-smoothstep(.35,1.0,rim))*(1.-smoothstep(.76,1.,t));
-      #|  float core = (1.-smoothstep(.03,.52,rim))*(1.-.88*t);
-      #|  vec3 color = mix(tint,vec3(1.,.94,.65),core);
-      #|  color = mix(color,vec3(.72,.91,1.),(1.-smoothstep(.015,.14,t))*core);
-      #|  gl_FragColor = vec4(color, gas*(.67+.28*core));
-      #|  #include <colorspace_fragment>
-      #|}
-    ),
-  )
+  let inst = @tsl.reference_attribute("instanceMatrix", type_="mat4")
+  let inst_color = @tsl.reference_attribute("instanceColor", type_="vec3")
+  let jet_time = time.node
+  let flow_uv_expr = @tsl.vec2_of([
+    @tsl.uv().x(),
+    @tsl.uv().y().mul(2.0).sub(1.0),
+  ])
+  let travel_expr = @tsl.uv()
+    .x()
+    .mul(@tsl.length(@tsl.model_view_matrix.mul(inst)[2].xyz()))
+  let vertex_node = @tsl.fn_(fn(_, _) {
+    let beam = @tsl.model_view_matrix.mul(inst).to_var()
+    let t = @tsl.uv().x()
+    let axis = beam[2].xyz()
+    let p = beam[3].xyz().add(axis.mul(t)).to_var()
+    let raw_across = @tsl.cross(
+      @tsl.normalize(axis),
+      @tsl.normalize(p.negate()),
+    ).to_var()
+    let across = @tsl.select(
+      @tsl.length(raw_across).greater_than(0.001),
+      @tsl.normalize(raw_across),
+      else_node=@tsl.vec3_of([1.0, 0.0, 0.0]),
+    )
+    let travel_local = t.mul(@tsl.length(axis))
+    let phase = travel_local.mul(1.8).sub(jet_time.mul(16.0)).to_var()
+    let base_spread = @tsl.smoothstep(0.0, 0.68, t)
+      .mul(0.82)
+      .add(0.13)
+      .mul(@tsl.length(beam[0].xyz()))
+    let flutter = @tsl.sin(phase)
+      .mul(0.18)
+      .add(@tsl.sin(phase.mul(1.71)).mul(0.12))
+      .mul(t)
+      .add(1.0)
+    let spread = base_spread.mul(flutter)
+    let curl = @tsl.sin(phase.mul(0.64))
+      .mul(0.20)
+      .add(@tsl.sin(phase.mul(1.12)).mul(0.08))
+      .mul(t)
+    let y = @tsl.uv().y().mul(2.0).sub(1.0)
+    Some(
+      @tsl.camera_projection_matrix.mul(
+        @tsl.vec4_of([p.add(across.mul(spread.mul(y.add(curl)))), 1.0]),
+      ),
+    )
+  }).call([])
+  let flow_uv = flow_uv_expr.to_varying(name="jetFlowUV")
+  let travel = travel_expr.to_varying(name="jetTravel")
+  let tint = inst_color.to_varying(name="jetTint")
+  let fragment_node = @tsl.fn_(fn(_, _) {
+    let t = flow_uv.x()
+    let y = flow_uv.y()
+    let wave = travel.mul(2.1).sub(jet_time.mul(17.0)).to_var()
+    let eddy = @tsl.sin(wave.add(y.mul(6.0))).mul(
+      @tsl.sin(wave.mul(0.57).sub(y.mul(4.1))),
+    )
+    let rim = @tsl.abs(y).add(t.mul(0.25).add(0.08).mul(eddy)).to_var()
+    let gas = @tsl.smoothstep(0.35, 1.0, rim)
+      .one_minus()
+      .mul(@tsl.smoothstep(0.76, 1.0, t).one_minus())
+    let core = @tsl.smoothstep(0.03, 0.52, rim)
+      .one_minus()
+      .mul(t.mul(0.88).one_minus())
+      .to_var()
+    let hot = @tsl.mix(tint, @tsl.vec3_of([1.0, 0.94, 0.65]), core)
+    let color = @tsl.mix(
+      hot,
+      @tsl.vec3_of([0.72, 0.91, 1.0]),
+      @tsl.smoothstep(0.015, 0.14, t).one_minus().mul(core),
+    )
+    Some(@tsl.vec4_of([color, gas.mul(core.mul(0.28).add(0.67))]))
+  }).call([])
+  let nm = @tsl.NodeMaterial::of(m).unwrap()
+  nm.vertex_node = Some(vertex_node)
+  nm.fragment_node = Some(fragment_node)
   m
 }

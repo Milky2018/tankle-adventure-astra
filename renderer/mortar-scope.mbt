@@ -44,19 +44,18 @@ fn View::draw_mortar_scope(self : View, p : @sim.Player) -> Unit {
   scope.camera.up.set(@math.sin(self.yaw), 0, @math.cos(self.yaw)) |> ignore
   scope.camera.look_at(vector(at))
   let r = self.renderer
-  let shadows = r.shadow_map.auto_update
+  let shadows = self.lighting.set_shadow_auto_update(false)
   let matrices = self.scene.matrix_world_auto_update
   let cutaway = self.cutaway.enabled.value
-  r.shadow_map.auto_update = false
   self.scene.matrix_world_auto_update = false
-  self.cutaway.enabled.value = Number(0)
+  self.cutaway.enabled.set(0)
   r.set_viewport(x, y, width, height)
   r.set_scissor(x, y, width, height)
   r.set_scissor_test(true)
   r.render(self.scene, scope.camera)
   r.set_scissor_test(false)
   r.set_viewport(0, 0, @host.width().to_double(), @host.height().to_double())
-  r.shadow_map.auto_update = shadows
+  self.lighting.set_shadow_auto_update(shadows) |> ignore
   self.scene.matrix_world_auto_update = matrices
-  self.cutaway.enabled.value = cutaway
+  self.cutaway.enabled.set(cutaway)
 }

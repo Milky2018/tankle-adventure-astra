@@ -47,7 +47,7 @@ fn RoomVisibility::occlusion_buffer(
   reflected~ : Bool,
 ) -> OcclusionBuffer {
   let eye = camera.position
-  let aperture = cut.enabled.value is Number(v) && v > 0
+  let aperture = cut.enabled.value > 0
   let opening = @m3.Box3::new()
     .expand_by_point(eye)
     .expand_by_point(cut.player.clone().add(@m3.Vector3::new(0, 1.3, 0)))

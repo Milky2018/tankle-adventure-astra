@@ -104,57 +104,62 @@ fn EffectBatch::puff(
 
 ///|
 fn puff_material(dust~ : Bool) -> @core.Material {
-  let mat = @core.ShaderMaterial::new()
+  let mat = @tsl.NodeMaterial::new()
   mat.transparent = true
   mat.depth_write = false
   if !dust {
     mat.blending = @core.AdditiveBlending
   }
-  mat.vertex_shader = Some(
-    (
-      #|varying vec2 coord;
-      #|varying vec3 tint;
-      #|varying float strength;
-      #|void main() {
-      #|  vec4 center = modelViewMatrix * instanceMatrix[3];
-      #|  center.xy += position.xy * vec2(instanceMatrix[0].x, instanceMatrix[1].y);
-      #|  gl_Position = projectionMatrix * center;
-      #|  coord = uv * 2.0 - 1.0;
-      #|  tint = instanceColor;
-      #|  strength = instanceMatrix[2].z;
-      #|}
-    ),
-  )
-  let surface = if dust {
-    (
-      #|float edge = length(coord) + .10*sin(coord.x*11.0+coord.y*4.0)*sin(coord.y*9.0);
-      #|float alpha = .63 * (1.0-smoothstep(.24,1.0,edge));
-      #|vec3 light = tint * (.87+.23*coord.y);
+  let inst = @tsl.reference_attribute("instanceMatrix", type_="mat4")
+  let inst_color = @tsl.reference_attribute("instanceColor", type_="vec3")
+  let vertex_node = @tsl.fn_(fn(_, _) {
+    let center = @tsl.model_view_matrix.mul(inst[3]).to_var()
+    let offset = @tsl.position_geometry
+      .xy()
+      .mul(@tsl.vec2_of([inst[0].x(), inst[1].y()]))
+    let placed = @tsl.vec4_of([center.xy().add(offset), center.z(), center.w()])
+    Some(@tsl.camera_projection_matrix.mul(placed))
+  }).call([])
+  let coord = @tsl.uv().mul(2.0).sub(1.0).to_varying(name="puffCoord")
+  let tint = inst_color.to_varying(name="puffTint")
+  let strength = inst[2].z().to_varying(name="puffStrength")
+  let fragment_node = @tsl.fn_(fn(_, _) {
+    let (light, alpha) = if dust {
+      let edge = @tsl.length(coord).add(
+        @tsl.sin(coord.x().mul(11.0).add(coord.y().mul(4.0)))
+        .mul(@tsl.sin(coord.y().mul(9.0)))
+        .mul(0.10),
+      )
+      let alpha = @tsl.smoothstep(0.24, 1.0, edge).one_minus().mul(0.63)
+      let light = tint.mul(coord.y().mul(0.23).add(0.87))
+      (light, alpha)
+    } else {
+      let r = @tsl.length(coord)
+      let spoke = @tsl.min(
+        @tsl.abs(coord.x()),
+        @tsl.min(
+          @tsl.abs(@tsl.dot(coord, @tsl.vec2_of([0.5, 0.866]))),
+          @tsl.abs(@tsl.dot(coord, @tsl.vec2_of([0.5, -0.866]))),
+        ),
+      )
+      let blades = @tsl.exp(spoke.mul(-22.0)).mul(@tsl.exp(r.mul(-2.8)))
+      let alpha = @tsl.exp(r.mul(-4.8))
+        .mul(1.4)
+        .add(blades)
+        .mul(@tsl.smoothstep(0.68, 1.0, r).one_minus())
+      let light = @tsl.mix(
+        tint,
+        @tsl.vec3_of([1.0, 0.94, 0.75]),
+        @tsl.exp(r.mul(-14.0)),
+      )
+      (light, alpha)
+    }
+    Some(
+      @tsl.vec4_of([light, @tsl.clamp(alpha.mul(strength), low=0.0, high=1.0)]),
     )
-  } else {
-    (
-      #|float r = length(coord);
-      #|float spoke = min(abs(coord.x), min(abs(dot(coord,vec2(.5,.866))), abs(dot(coord,vec2(.5,-.866)))));
-      #|float blades = exp(-22.0*spoke) * exp(-2.8*r);
-      #|float alpha = (1.4*exp(-4.8*r) + blades) * (1.0-smoothstep(.68,1.0,r));
-      #|vec3 light = mix(tint,vec3(1.0,.94,.75),exp(-14.0*r));
-    )
-  }
-  mat.fragment_shader = Some(
-    (
-      #|varying vec2 coord;
-      #|varying vec3 tint;
-      #|varying float strength;
-      #|void main() {
-    ) +
-    "\n" +
-    surface +
-    "\n" +
-    (
-      #|gl_FragColor = vec4(light,clamp(alpha*strength,0.0,1.0));
-      #|#include <colorspace_fragment>
-      #|}
-    ),
-  )
+  }).call([])
+  let nm = @tsl.NodeMaterial::of(mat).unwrap()
+  nm.vertex_node = Some(vertex_node)
+  nm.fragment_node = Some(fragment_node)
   mat
 }

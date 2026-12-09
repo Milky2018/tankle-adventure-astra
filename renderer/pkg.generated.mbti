@@ -4,7 +4,7 @@ package "milky/tankle-astra/renderer"
 import {
   "milky/tankle-astra/simulation",
   "moonbit-community/three/core",
-  "moonbit-community/three/renderers/webgl",
+  "moonbit-community/three/nodes",
 }
 
 // Values
@@ -18,7 +18,7 @@ type Projectiles
 
 pub(all) struct View {
   scene : @core.Object3D
-  renderer : @webgl.WebGLRenderer
+  renderer : @nodes.Renderer
   ending : @core.Object3D
   mut film : Bool
   third : @core.Object3D

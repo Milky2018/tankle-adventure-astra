@@ -46,7 +46,7 @@ test "distance culling preserves shadow casters and rejects stale world bounds" 
   visibility.restore()
   assert_eq(wall.layers.mask, 1)
   assert_eq(shadow.mask, 1)
-  cut.distance.value = Number(300)
+  cut.distance.set(300)
   visibility.apply(camera, cut)
   assert_true(camera.layers.test_(wall.layers))
 }

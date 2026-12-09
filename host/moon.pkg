@@ -11,7 +11,9 @@ import {
   "moonbit-community/three/core",
   "moonbit-community/three/audio",
   "moonbit-community/three/math" @three_math,
+  "moonbit-community/three/nodes",
   "moonbit-community/three/renderers/webgl",
+  "moonbit-community/three/renderers/webgpu",
 }
 
 supported_targets = "js"
