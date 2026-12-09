@@ -1,12 +1,12 @@
 [
   {
     "id": "rail-repair",
-    "duration": 2.857777777777778,
+    "duration": 2.8594444444444442,
     "branches": [
       {
         "key": "cargo-rail:-18.0000:0.0000:25.0000",
         "target": "cargo-rail",
-        "duration": 2.857777777777778
+        "duration": 2.8594444444444442
       }
     ]
   },
